@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Vrtx.Api.Tests/Vrtx.Api.Tests.csproj" />
+  <Project Path="Vrtx.Api/Vrtx.Api.csproj" />
+</Solution>
