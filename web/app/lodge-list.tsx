@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Lodge, LodgeSlice } from "@/lib/lodges";
 
 export default function LodgeList({ initial }: { initial: LodgeSlice }) {
+  // Hand-rolled fetch state; to be replaced by TanStack Query + Orval in #15.
   const [items, setItems] = useState<Lodge[]>(initial.items);
   const [cursor, setCursor] = useState<string | null>(initial.nextCursor);
   const [loading, setLoading] = useState(false);
