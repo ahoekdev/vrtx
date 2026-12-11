@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Vrtx.Api.Lodges;
 
 namespace Vrtx.Api;
 

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Vrtx.Api;
+namespace Vrtx.Api.Lodges;
 
 public class LodgeConfiguration : IEntityTypeConfiguration<Lodge>
 {

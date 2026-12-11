@@ -11,7 +11,7 @@ Lodge-listing app: an ASP.NET Core API (`api/`) on Postgres, deployed to Railway
 
 ## Code layout
 - One folder per feature (`api/Vrtx.Api/Lodges/`): the entity, its `IEntityTypeConfiguration<T>`, and later its endpoints.
-- Keep the namespace `Vrtx.Api` for feature folders. The EF model snapshot records entities by full type name, so changing it churns migrations.
+- The namespace follows the folder (`Vrtx.Api.Lodges`).
 - `AppDb` applies all configurations with `ApplyConfigurationsFromAssembly`; do not map entities in `OnModelCreating`.
 
 ## Migrations
