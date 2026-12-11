@@ -1,0 +1,30 @@
+# Checks pull requests into main and develop (ADR 0008). main is protected, so there is no push trigger.
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: extractions/setup-just@v4
+
+      - run: just api-spec-check
+      # npm ci also generates the API client (postinstall).
+      - run: npm ci
+        working-directory: web
+      - run: just web-typecheck
+      - run: just web-lint
+      # Needs Docker, which ubuntu-latest has, for the Postgres Testcontainer.
+      - run: just api-test

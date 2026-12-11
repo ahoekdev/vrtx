@@ -8,11 +8,13 @@ Run from the repo root; `just` lists every recipe.
 - Local services (Postgres): `just services`; stop with `just services-down`
 - Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer)
 - Run: `just api`, then `curl localhost:5080/health`; `just web` for the frontend on :3000
-- Lint web: `just web-lint`
+- Lint web: `just web-lint`; type-check: `just web-typecheck`
+- After any API endpoint or DTO change: build the API (rewrites `web/openapi.json`), commit the spec, then `just web-generate` (ADR 0007)
 - After any model change: `dotnet ef migrations has-pending-model-changes --project api/Vrtx.Api`
 
 ## Code layout
-- One folder per feature (`api/Vrtx.Api/Lodges/`): the entity, its `IEntityTypeConfiguration<T>`, and later its endpoints.
+- One folder per feature (`api/Vrtx.Api/Lodges/`): the entity, its `IEntityTypeConfiguration<T>`, and its endpoints.
+- Map a feature's endpoints in a group tagged with the feature name (`MapGroup("/lodges").WithTags("Lodges")`); the web client gets one file per tag (ADR 0007).
 - The namespace follows the folder (`Vrtx.Api.Lodges`).
 - `AppDb` applies all configurations with `ApplyConfigurationsFromAssembly`; do not map entities in `OnModelCreating`.
 

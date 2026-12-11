@@ -36,3 +36,6 @@ Open http://localhost:3000.
 | `just api-test` | Runs the API tests (needs Docker) |
 | `just web` | Runs the web app on http://localhost:3000 |
 | `just web-lint` | Lints the web app |
+| `just web-typecheck` | Type-checks the web app against the generated API client |
+| `just web-generate` | Regenerates the web API client from `web/openapi.json` |
+| `just api-spec-check` | Fails if `web/openapi.json` is out of date with the API |
