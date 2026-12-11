@@ -4,7 +4,14 @@ Next.js frontend for vrtx. `/` renders the first page of lodges on the server; *
 
 ## Run locally
 
-Start the API (see `../api`), then:
+From the repo root, start Postgres and the API (it listens on http://localhost:5080):
+
+```bash
+docker compose up -d
+dotnet run --project api/Vrtx.Api
+```
+
+Then, in `web/`:
 
 ```bash
 cp .env.example .env.local
