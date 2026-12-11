@@ -1,8 +1,9 @@
-# Checks every pull request (ADR 0008). main is protected, so there is no push trigger.
+# Checks pull requests into main and develop (ADR 0008). main is protected, so there is no push trigger.
 name: CI
 
 on:
   pull_request:
+    branches: [main, develop]
 
 jobs:
   ci:
