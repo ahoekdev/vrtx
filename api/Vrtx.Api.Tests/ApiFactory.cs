@@ -5,7 +5,7 @@ namespace Vrtx.Api.Tests;
 
 public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _db = new PostgreSqlBuilder().WithImage("postgres:18").Build();
+    private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:18").Build();
 
     public Task InitializeAsync() => _db.StartAsync();
 
