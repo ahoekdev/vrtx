@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { Lodge, LodgeSlice } from "@/lib/lodges";
+import { getLodges, type LodgeDto, type LodgeSlice } from "@/lib/api/__generated__/api";
 
 export default function LodgeList({ initial }: { initial: LodgeSlice }) {
-  // Hand-rolled fetch state; to be replaced by TanStack Query + Orval in #15.
-  const [items, setItems] = useState<Lodge[]>(initial.items);
+  // Hand-rolled fetch state; TanStack Query replaces it in its own issue.
+  const [items, setItems] = useState<LodgeDto[]>(initial.items);
   const [cursor, setCursor] = useState<string | null>(initial.nextCursor);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,9 +14,7 @@ export default function LodgeList({ initial }: { initial: LodgeSlice }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/lodges?cursor=${cursor}`);
-      if (!res.ok) throw new Error(String(res.status));
-      const slice: LodgeSlice = await res.json();
+      const slice = await getLodges({ cursor: cursor ?? undefined });
       setItems((prev) => [...prev, ...slice.items]);
       setCursor(slice.nextCursor);
     } catch {
