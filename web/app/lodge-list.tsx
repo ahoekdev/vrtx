@@ -31,7 +31,7 @@ export default function LodgeList({ initial }: { initial: LodgeSlice }) {
       <ul>
         {items.map((l) => (
           <li key={l.id}>
-            {l.name} — {l.createdAt.slice(0, 10)}
+            {l.name}
           </li>
         ))}
       </ul>
