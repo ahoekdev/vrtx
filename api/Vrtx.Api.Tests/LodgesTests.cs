@@ -11,11 +11,11 @@ public class LodgesTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private record Dto(Guid Id, string Name, DateTimeOffset CreatedAt);
     private record Slice(List<Dto> Items, Guid? NextCursor);
 
-    // The delete clears the migration's demo rows; drop it once #13 removes them.
     private async Task SeedAsync()
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+        // Clears the migration's demo rows; remove this line in #13 once they are gone.
         await db.Lodges.ExecuteDeleteAsync();
         // One save per row: EF does not keep insert order within a batch, and uuidv7 ids follow insert order.
         foreach (var name in new[] { "Alpine Lodge", "Glacier Lodge", "Summit Lodge" })
