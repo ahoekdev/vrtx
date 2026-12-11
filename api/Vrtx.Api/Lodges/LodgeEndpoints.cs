@@ -2,9 +2,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Vrtx.Api.Lodges;
 
-public record LodgeDto(Guid Id, string Name, DateTimeOffset CreatedAt);
-public record LodgeSlice(IReadOnlyList<LodgeDto> Items, Guid? NextCursor);
-
 public static class LodgeEndpoints
 {
     public static IEndpointRouteBuilder MapLodges(this IEndpointRouteBuilder app)
