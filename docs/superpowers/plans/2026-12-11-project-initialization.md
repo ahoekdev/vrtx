@@ -68,7 +68,7 @@ Assert.Equal(HttpStatusCode.OK, res.StatusCode);
 
 - [ ] **Step 8: Run** `dotnet test api` → PASS. Then `dotnet run --project api/Vrtx.Api` and `curl -s localhost:5080/health` → `Healthy`; `docker compose exec postgres psql -U vrtx -c "select * from lodge"` → 3 rows.
 
-- [ ] **Step 9: Commit** — `git commit -m "feat(api): lodge table, migrations on startup, health check X
+- [ ] **Step 9: Commit** — `git commit -m "feat(api): lodge table, migrations on startup, health check (#2)"`
 
 ---
 
@@ -99,7 +99,7 @@ Sub-issue: ahoekdev/vrtx#3
 
 - [ ] **Step 4: Run** `dotnet test api` → all PASS.
 
-- [ ] **Step 5: Commit** — `git commit -m "feat(api): GET /lodges cursor slice X
+- [ ] **Step 5: Commit** — `git commit -m "feat(api): GET /lodges cursor slice (#3)"`
 
 ---
 
@@ -118,7 +118,7 @@ Sub-issue: ahoekdev/vrtx#4
 
 - [ ] **Step 2: Verify** — `docker build -t vrtx-api api` succeeds; `docker run --rm -p 8080:8080 --add-host=host.docker.internal:host-gateway -e ConnectionStrings__Default="Host=host.docker.internal;Port=5432;Database=vrtx;Username=vrtx;Password=vrtx" vrtx-api`, then `curl -s localhost:8080/health` → `Healthy` and `curl -s localhost:8080/lodges` → JSON with 3 items.
 
-- [ ] **Step 3: Commit** — `git commit -m "build(api): Dockerfile X
+- [ ] **Step 3: Commit** — `git commit -m "build(api): Dockerfile (#4)"`
 
 ---
 
@@ -147,7 +147,7 @@ Sub-issue: ahoekdev/vrtx#5
   - `curl -s "localhost:3000/api/lodges?limit=1"` returns JSON with `nextCursor` set.
   - In a browser (or a Playwright script), temporarily set the API default limit to 2. The page shows 2 lodges; clicking "Load more" shows 3 and hides the button. Revert the limit afterwards.
 
-- [ ] **Step 5: Commit** — `git commit -m "feat(web): SSR lodge list with load more X
+- [ ] **Step 5: Commit** — `git commit -m "feat(web): SSR lodge list with load more (#5)"`
 
 ---
 
