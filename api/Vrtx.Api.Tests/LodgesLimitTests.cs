@@ -12,7 +12,7 @@ public class LodgesLimitTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task LimitAbove100_IsClamped()
     {
-        var client = factory.CreateClient(); // starts host + migrations
+        var client = factory.CreateClient();
         using (var scope = factory.Services.CreateScope())
             await scope.ServiceProvider.GetRequiredService<AppDb>().Database
                 .ExecuteSqlRawAsync("INSERT INTO lodge (name) SELECT 'L' || g FROM generate_series(1,101) g");
