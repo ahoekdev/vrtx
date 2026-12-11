@@ -1,0 +1,25 @@
+# AGENTS.md
+
+Lodge-listing app: an ASP.NET Core API (`api/`) on Postgres, deployed to Railway. Design decisions live in `docs/adr/`; read them before changing architecture, and add an ADR for a new decision.
+
+## Commands
+- Local database: `docker compose up -d postgres`
+- Build: `dotnet build api`
+- Test: `dotnet test api` (needs Docker: tests start a `postgres:18` Testcontainer)
+- Run: `dotnet run --project api/Vrtx.Api`, then `curl localhost:5080/health`
+- After any model change: `dotnet ef migrations has-pending-model-changes --project api/Vrtx.Api`
+
+## Code layout
+- One folder per feature (`api/Vrtx.Api/Lodges/`): the entity, its `IEntityTypeConfiguration<T>`, and later its endpoints.
+- Keep the namespace `Vrtx.Api` for feature folders. The EF model snapshot records entities by full type name, so changing it churns migrations.
+- `AppDb` applies all configurations with `ApplyConfigurationsFromAssembly`; do not map entities in `OnModelCreating`.
+
+## Migrations
+- Applied on API startup (ADR 0005). Never edit a migration that has been pushed; add a new one.
+- Keep schema changes backward compatible: old code runs on the new schema during a deploy. Add first, remove in a later release.
+- No demo data in migrations (see #13).
+- Connection string is `ConnectionStrings:Default` in Npgsql key-value format (`Host=...;Username=...`), not a `postgresql://` URI.
+
+## Workflow
+- Work comes from GitHub issues. Branch `<issue>-<slug>`, commit `type(scope): summary (#issue)`.
+- PR review: answer each question in its own thread. Change code only when the reviewer asks for it ("do it"); otherwise explain and offer.
