@@ -8,8 +8,8 @@ export default defineConfig({
       target: "lib/api/__generated__/api.ts",
       mode: "tags-split",
       client: "fetch",
-      // The server calls the API directly; the browser goes through the /api rewrite in next.config.ts.
-      baseUrl: { runtime: `(typeof window === "undefined" ? process.env.API_URL : "/api")` },
+      // importPath is relative to `target`; Orval adjusts it for the per-tag folders.
+      baseUrl: { runtime: "apiBaseUrl", imports: [{ name: "apiBaseUrl", importPath: "../base-url" }] },
       override: { fetch: { includeHttpResponseReturnType: false, forceSuccessResponse: true } },
     },
   },
