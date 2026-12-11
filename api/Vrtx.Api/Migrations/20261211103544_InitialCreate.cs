@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -21,7 +21,7 @@ namespace Vrtx.Api.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_lodge", x => x.id);
+                    table.PrimaryKey("pk_lodge", x => x.id);
                 });
 
             migrationBuilder.Sql("INSERT INTO lodge (name) VALUES ('Alpine Lodge'), ('Glacier Lodge'), ('Summit Lodge');");
