@@ -29,6 +29,21 @@ web:
 web-lint:
     npm run lint
 
+# Fail if web/openapi.json is out of date with the API (the Debug build rewrites it)
+api-spec-check:
+    dotnet build api/Vrtx.Api
+    git diff --exit-code web/openapi.json
+
+# Regenerate the web API client from web/openapi.json (npm install also does this)
+[working-directory: 'web']
+web-generate:
+    npm run generate
+
+# Type-check the web app against the generated client
+[working-directory: 'web']
+web-typecheck:
+    npm run typecheck
+
 # Install web and API dependencies; creates web/.env.local if it is missing
 setup:
     cd web && npm ci

@@ -1,9 +1,9 @@
 import { defineConfig } from "orval";
 
-// Generated from the API's committed spec (ADR 0007). Output is gitignored and regenerated on `npm install`.
+// Generated from openapi.json, which the API build writes (ADR 0007). Output is gitignored and regenerated on `npm install`.
 export default defineConfig({
   api: {
-    input: "../api/Vrtx.Api/openapi.json",
+    input: "openapi.json",
     output: {
       target: "lib/api/__generated__/api.ts",
       client: "fetch",

@@ -6,10 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <!-- Writes openapi.json next to this file on Debug builds; the web client is generated from it (ADR 0007). -->
+  <!-- Writes web/openapi.json on Debug builds; the web client is generated from it (ADR 0007). -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <OpenApiGenerateDocumentsOnBuild>true</OpenApiGenerateDocumentsOnBuild>
-    <OpenApiDocumentsDirectory>.</OpenApiDocumentsDirectory>
+    <OpenApiDocumentsDirectory>../../web</OpenApiDocumentsDirectory>
     <OpenApiGenerateDocumentsOptions>--file-name openapi</OpenApiGenerateDocumentsOptions>
   </PropertyGroup>
 
