@@ -17,8 +17,12 @@ public class LodgesTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
         await db.Lodges.ExecuteDeleteAsync();
-        db.Lodges.AddRange(new Lodge { Name = "Alpine Lodge" }, new Lodge { Name = "Glacier Lodge" }, new Lodge { Name = "Summit Lodge" });
-        await db.SaveChangesAsync();
+        // One save per row: EF does not keep insert order within a batch, and uuidv7 ids follow insert order.
+        foreach (var name in new[] { "Alpine Lodge", "Glacier Lodge", "Summit Lodge" })
+        {
+            db.Lodges.Add(new Lodge { Name = name });
+            await db.SaveChangesAsync();
+        }
     }
 
     private async Task<Slice> GetSlice(string url)
