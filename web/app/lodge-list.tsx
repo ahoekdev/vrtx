@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { getLodges, type LodgeDto, type LodgeSlice } from "@/lib/api/__generated__/api";
+import type { LodgeDto, LodgeSlice } from "@/lib/api/__generated__/api.schemas";
+import { getLodges } from "@/lib/api/__generated__/lodges/lodges";
 
 export default function LodgeList({ initial }: { initial: LodgeSlice }) {
   // Hand-rolled fetch state; TanStack Query replaces it in its own issue.

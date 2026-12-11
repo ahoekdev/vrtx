@@ -8,7 +8,7 @@
     "/lodges": {
       "get": {
         "tags": [
-          "Vrtx.Api"
+          "Lodges"
         ],
         "parameters": [
           {
@@ -99,7 +99,7 @@
   },
   "tags": [
     {
-      "name": "Vrtx.Api"
+      "name": "Lodges"
     }
   ]
 }

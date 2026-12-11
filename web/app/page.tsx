@@ -1,4 +1,4 @@
-import { getLodges } from "@/lib/api/__generated__/api";
+import { getLodges } from "@/lib/api/__generated__/lodges/lodges";
 import LodgeList from "./lodge-list";
 
 // Railway's private network is unreachable at build time, so render per request.
