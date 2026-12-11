@@ -1,4 +1,4 @@
-# 9. Server Components render first; TanStack Query owns client-side data
+# 9. Server Components prefetch; TanStack Query owns client-side data
 
 ## Status
 Accepted. Amends ADR 7: Orval now generates TanStack Query hooks next to the `fetch` functions.
@@ -7,14 +7,18 @@ Accepted. Amends ADR 7: Orval now generates TanStack Query hooks next to the `fe
 `LodgeList` managed its own `useState` + `fetch` for loading, errors and the cursor. More client-side data work is coming (lists, mutations, cache invalidation), and hand-rolling that per component repeats the same state machine and has no shared cache.
 
 ## Decision
-- **Server Components fetch the first render.** A page calls the generated `fetch` function (`getLodges()`) and passes the result to a client component, so the first page is in the HTML.
+- **Server Components fetch the first render** by prefetching into a per-request `QueryClient` and passing it to the client with `dehydrate` + `<HydrationBoundary>` (TanStack's Advanced SSR guide). The first page is in the HTML.
 - **TanStack Query handles everything after that** in the browser: pagination, mutations, refetching. No component keeps fetch state in `useState`.
-- The server result seeds the query through `initialData`. Hydrating a server-side `QueryClient` (`HydrationBoundary`) is not used until a page needs more than one query seeded.
-- Orval uses `client: "react-query"` with `httpClient: "fetch"`: each tag file exports the plain `fetch` functions (for Server Components) and the hooks / query-option builders (for client components). Operations with a `cursor` parameter also get an infinite query (`useInfinite`, ADR 3).
-- One `QueryClient` per browser session, created in `app/providers.tsx` and provided from `app/layout.tsx`. Its default `staleTime` is 60 s so server-rendered `initialData` is not refetched as soon as it hydrates.
+- Not `initialData`: it never replaces data already in the client cache, even when the server has fresher data, and it loses when the server fetched. Hydration merges by update time, and any component can read the query without prop drilling.
+- Orval uses `client: "react-query"` with `httpClient: "fetch"`. Each tag file exports plain `fetch` functions, hooks and query-option builders. Operations with a `cursor` parameter also get an infinite and a suspense-infinite query (ADR 3).
+- Query keys use the operation id (`useOperationIdAsQueryKey`), not the URL. The URL contains `apiBaseUrl`, which is different on the server and in the browser (ADR 7), so a URL key would never match and the browser would refetch.
+- The server and the client share one options builder per query (`lib/api/lodges.ts`), so key and paging cannot drift. Client components read prefetched queries with the suspense hooks, whose `data` is always defined.
+- `lib/api/get-query-client.ts`: a new `QueryClient` per request on the server, one per session in the browser. Default `staleTime` is 60 s so the browser does not refetch what the server just prefetched.
+- A failed prefetch is not caught: the page fails to Next's error page, as before.
 
 ## Consequences
 - Pagination, retries, request deduplication and cache invalidation come from the library instead of per-component code.
 - Failed client requests are retried (TanStack's default: 3 times, with backoff) before an error shows.
 - A query refetches when it is stale and the window regains focus; for an infinite list that refetches every loaded page.
+- A query read with a suspense hook must be prefetched by its page, or it suspends and fetches on the client.
 - `@tanstack/react-query` is a runtime dependency of the web app.

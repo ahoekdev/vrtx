@@ -14,7 +14,8 @@ export default defineConfig({
       override: {
         fetch: { includeHttpResponseReturnType: false, forceSuccessResponse: true },
         // An operation with a `cursor` param also gets a useInfinite* hook (ADR 0003 pagination).
-        query: { useInfinite: true, useInfiniteQueryParam: "cursor" },
+        // Operation id, not the URL: the URL holds apiBaseUrl, which differs on server and browser and would break hydration.
+        query: { useInfinite: true, useSuspenseInfiniteQuery: true, useInfiniteQueryParam: "cursor", useOperationIdAsQueryKey: true },
       },
     },
   },

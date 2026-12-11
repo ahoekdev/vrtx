@@ -1,26 +1,17 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
-import type { LodgeSlice } from "@/lib/api/__generated__/api.schemas";
-import { getGetLodgesInfiniteQueryOptions } from "@/lib/api/__generated__/lodges/lodges";
+import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
+import { lodgesInfiniteOptions } from "@/lib/api/lodges";
 
-export default function LodgeList({ initial }: { initial: LodgeSlice }) {
-  // The options builder, not useGetLodgesInfinite: Orval types that hook's initialData as one page, not InfiniteData.
-  // Its return type also drops "initialData is defined", hence data?.
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery(
-    getGetLodgesInfiniteQueryOptions(undefined, {
-      query: {
-        initialPageParam: undefined,
-        getNextPageParam: (last) => last.nextCursor ?? undefined,
-        initialData: { pages: [initial], pageParams: [undefined] },
-      },
-    }),
-  );
+export default function LodgeList() {
+  // Suspense variant: the page prefetches the first page, so data is always defined here.
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
+    useSuspenseInfiniteQuery(lodgesInfiniteOptions());
 
   return (
     <>
       <ul>
-        {data?.pages.flatMap((page) => page.items).map((l) => (
+        {data.pages.flatMap((page) => page.items).map((l) => (
           <li key={l.id}>
             {l.name}
           </li>
