@@ -7,10 +7,15 @@ export default defineConfig({
     output: {
       target: "lib/api/__generated__/api.ts",
       mode: "tags-split",
-      client: "fetch",
+      client: "react-query",
+      httpClient: "fetch",
       // importPath is relative to `target`; Orval adjusts it for the per-tag folders.
       baseUrl: { runtime: "apiBaseUrl", imports: [{ name: "apiBaseUrl", importPath: "../base-url" }] },
-      override: { fetch: { includeHttpResponseReturnType: false, forceSuccessResponse: true } },
+      override: {
+        fetch: { includeHttpResponseReturnType: false, forceSuccessResponse: true },
+        // An operation with a `cursor` param also gets a useInfinite* hook (ADR 0003 pagination).
+        query: { useInfinite: true, useInfiniteQueryParam: "cursor" },
+      },
     },
   },
 });
