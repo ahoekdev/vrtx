@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Vrtx.Api.Lodges;
 
 namespace Vrtx.Api.Tests;
 
@@ -7,6 +10,16 @@ public class LodgesTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private record Dto(Guid Id, string Name, DateTimeOffset CreatedAt);
     private record Slice(List<Dto> Items, Guid? NextCursor);
+
+    // The delete clears the migration's demo rows; drop it once #13 removes them.
+    private async Task SeedAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+        await db.Lodges.ExecuteDeleteAsync();
+        db.Lodges.AddRange(new Lodge { Name = "Alpine Lodge" }, new Lodge { Name = "Glacier Lodge" }, new Lodge { Name = "Summit Lodge" });
+        await db.SaveChangesAsync();
+    }
 
     private async Task<Slice> GetSlice(string url)
     {
@@ -18,6 +31,7 @@ public class LodgesTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Default_ReturnsSeededNewestFirst()
     {
+        await SeedAsync();
         var s = await GetSlice("/lodges");
         Assert.Equal(["Summit Lodge", "Glacier Lodge", "Alpine Lodge"], s.Items.Select(i => i.Name));
         Assert.Null(s.NextCursor);
@@ -26,6 +40,7 @@ public class LodgesTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Limit2_ThenCursor_ReturnsRest()
     {
+        await SeedAsync();
         var first = await GetSlice("/lodges?limit=2");
         Assert.Equal(["Summit Lodge", "Glacier Lodge"], first.Items.Select(i => i.Name));
         Assert.Equal(first.Items[1].Id, first.NextCursor);
