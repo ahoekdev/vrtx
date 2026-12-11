@@ -2,17 +2,15 @@ using Microsoft.EntityFrameworkCore;
 using Vrtx.Api;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<AppDb>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddDbContext<AppDb>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Default")).UseSnakeCaseNamingConvention());
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDb>();
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
-    scope.ServiceProvider.GetRequiredService<AppDb>().Database.Migrate();
+    await scope.ServiceProvider.GetRequiredService<AppDb>().Database.MigrateAsync();
 
 app.MapHealthChecks("/health");
 app.MapLodges();
 
 app.Run();
-
-public partial class Program;

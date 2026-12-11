@@ -12,7 +12,7 @@ using Vrtx.Api;
 namespace Vrtx.Api.Migrations
 {
     [DbContext(typeof(AppDb))]
-    [Migration("20261211093422_InitialCreate")]
+    [Migration("20261211103544_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -25,7 +25,7 @@ namespace Vrtx.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Vrtx.Api.Lodge", b =>
+            modelBuilder.Entity("Vrtx.Api.Lodges.Lodge", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -44,7 +44,8 @@ namespace Vrtx.Api.Migrations
                         .HasColumnType("text")
                         .HasColumnName("name");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_lodge");
 
                     b.ToTable("lodge", (string)null);
                 });

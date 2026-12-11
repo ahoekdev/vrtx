@@ -3,3 +3,7 @@ obj/
 node_modules/
 .next/
 .env*.local
+TestResults/
+*.user
+.vs/
+.idea/

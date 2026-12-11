@@ -1,4 +1,4 @@
-namespace Vrtx.Api;
+namespace Vrtx.Api.Lodges;
 
 public class Lodge
 {
