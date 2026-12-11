@@ -3,10 +3,12 @@
 Lodge-listing app: an ASP.NET Core API (`api/`) on Postgres, deployed to Railway. Design decisions live in `docs/adr/`; read them before changing architecture, and add an ADR for a new decision.
 
 ## Commands
-- Local database: `docker compose up -d postgres`
-- Build: `dotnet build api`
-- Test: `dotnet test` from `api/` (needs Docker: tests start a `postgres:18` Testcontainer)
-- Run: `dotnet run --project api/Vrtx.Api`, then `curl localhost:5080/health`
+Run from the repo root; `just` lists every recipe.
+- First time: `just setup`
+- Local services (Postgres): `just services`; stop with `just services-down`
+- Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer)
+- Run: `just api`, then `curl localhost:5080/health`; `just web` for the frontend on :3000
+- Lint web: `just web-lint`
 - After any model change: `dotnet ef migrations has-pending-model-changes --project api/Vrtx.Api`
 
 ## Code layout
