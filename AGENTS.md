@@ -5,7 +5,7 @@ Lodge-listing app: an ASP.NET Core API (`api/`) on Postgres, deployed to Railway
 ## Commands
 - Local database: `docker compose up -d postgres`
 - Build: `dotnet build api`
-- Test: `dotnet test api` (needs Docker: tests start a `postgres:18` Testcontainer)
+- Test: `dotnet test` from `api/` (needs Docker: tests start a `postgres:18` Testcontainer)
 - Run: `dotnet run --project api/Vrtx.Api`, then `curl localhost:5080/health`
 - After any model change: `dotnet ef migrations has-pending-model-changes --project api/Vrtx.Api`
 
