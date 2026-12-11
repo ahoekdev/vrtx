@@ -1,6 +1,6 @@
-using Microsoft.EntityFrameworkCore;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Vrtx.Api.Lodges;
 
 namespace Vrtx.Api.Tests;
 
@@ -12,10 +12,13 @@ public class LodgesLimitTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task LimitAbove100_IsClamped()
     {
-        var client = factory.CreateClient(); // starts host + migrations
+        var client = factory.CreateClient();
         using (var scope = factory.Services.CreateScope())
-            await scope.ServiceProvider.GetRequiredService<AppDb>().Database
-                .ExecuteSqlRawAsync("INSERT INTO lodge (name) SELECT 'L' || g FROM generate_series(1,101) g");
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+            db.Lodges.AddRange(Enumerable.Range(1, 101).Select(i => new Lodge { Name = $"L{i}" }));
+            await db.SaveChangesAsync();
+        }
 
         var s = (await client.GetFromJsonAsync<Slice>("/lodges?limit=500"))!;
         Assert.Equal(100, s.Items.Count);
