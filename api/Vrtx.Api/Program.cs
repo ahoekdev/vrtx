@@ -11,6 +11,7 @@ using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<AppDb>().Database.Migrate();
 
 app.MapHealthChecks("/health");
+app.MapLodges();
 
 app.Run();
 
