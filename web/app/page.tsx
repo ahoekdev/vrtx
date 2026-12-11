@@ -5,7 +5,7 @@ import LodgeList from "./lodge-list";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const slice = await getLodges(undefined, { cache: "no-store" });
+  const slice = await getLodges();
 
   return (
     <main>
