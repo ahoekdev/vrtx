@@ -1,4 +1,5 @@
 import { defineConfig } from "orval";
+import { override } from "./orval.overrides";
 
 // Generated from openapi.json, which the API build writes (ADR 0007). Output is gitignored and regenerated on `npm install`.
 export default defineConfig({
@@ -7,10 +8,18 @@ export default defineConfig({
     output: {
       target: "lib/api/__generated__/api.ts",
       mode: "tags-split",
-      client: "fetch",
-      // importPath is relative to `target`; Orval adjusts it for the per-tag folders.
-      baseUrl: { runtime: "apiBaseUrl", imports: [{ name: "apiBaseUrl", importPath: "../base-url" }] },
-      override: { fetch: { includeHttpResponseReturnType: false, forceSuccessResponse: true } },
+      client: "react-query",
+      httpClient: "fetch",
+      // Formatted like the rest of the web app, for reading.
+      formatter: "prettier",
+      // The server calls the API directly; the browser goes through the /api rewrite in next.config.ts.
+      baseUrl: {
+        runtime: 'environmentManager.isServer() ? process.env.API_URL : "/api"',
+        imports: [
+          { name: "environmentManager", importPath: "@tanstack/react-query" },
+        ],
+      },
+      override,
     },
   },
 });
