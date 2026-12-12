@@ -1,4 +1,5 @@
 import { defineConfig } from "orval";
+import { override } from "./orval.overrides";
 
 // Generated from openapi.json, which the API build writes (ADR 0007). Output is gitignored and regenerated on `npm install`.
 export default defineConfig({
@@ -18,19 +19,7 @@ export default defineConfig({
           { name: "environmentManager", importPath: "@tanstack/react-query" },
         ],
       },
-      override: {
-        fetch: {
-          includeHttpResponseReturnType: false,
-          forceSuccessResponse: true,
-        },
-        // An operation with a `cursor` param also gets a useInfinite* hook (ADR 0003 pagination).
-        // Operation id, not the URL: the URL holds the base URL, which differs on server and browser and would break hydration.
-        query: {
-          useInfinite: true,
-          useInfiniteQueryParam: "cursor",
-          useOperationIdAsQueryKey: true,
-        },
-      },
+      override,
     },
   },
 });
