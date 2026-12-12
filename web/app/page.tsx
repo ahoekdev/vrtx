@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const queryClient = getQueryClient();
-  // No .catch: an API failure still shows Next's error page, as before.
   await queryClient.infiniteQuery(lodgesInfiniteOptions());
 
   return (
