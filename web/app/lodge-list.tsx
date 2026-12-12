@@ -1,12 +1,12 @@
 "use client";
 
-import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
-import { lodgesInfiniteOptions } from "@/lib/api/lodges";
+import { useGetLodgesSuspenseInfinite } from "@/lib/api/__generated__/lodges/lodges";
+import { lodgesPaging } from "@/lib/api/lodges";
 
 export default function LodgeList() {
   // Suspense variant: the page prefetches the first page, so data is always defined here.
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
-    useSuspenseInfiniteQuery(lodgesInfiniteOptions());
+    useGetLodgesSuspenseInfinite(undefined, { query: lodgesPaging });
 
   return (
     <>
