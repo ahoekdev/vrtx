@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { usePostAuthEmailConfirmations } from "@/lib/api/__generated__/auth/auth";
+import { usePostAuthRegister } from "@/lib/api/__generated__/auth/auth";
 
-export default function EmailConfirmationForm() {
+export default function RegisterForm() {
   const [email, setEmail] = useState("");
   const { mutate, isPending, isSuccess, isError, error, variables } =
-    usePostAuthEmailConfirmations({
+    usePostAuthRegister({
       mutation: { onSuccess: () => setEmail("") },
     });
 

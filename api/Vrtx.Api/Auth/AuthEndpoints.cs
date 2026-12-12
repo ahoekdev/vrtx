@@ -10,9 +10,9 @@ public static class AuthEndpoints
     {
         var auth = app.MapGroup("/auth").WithTags("Auth");
 
-        // shortcut: sends a link to the homepage without a token and stores nothing; real confirmation comes with login.
-        auth.MapPost("/email-confirmations", async Task<Results<Accepted, ValidationProblem, ProblemHttpResult>> (
-            EmailConfirmationRequest req, IEmailSender sender, IConfiguration config, CancellationToken ct) =>
+        // shortcut: only sends the confirmation email (a link to the homepage, no token); no user is stored yet. Real registration and confirmation come with login.
+        auth.MapPost("/register", async Task<Results<Accepted, ValidationProblem, ProblemHttpResult>> (
+            RegisterRequest req, IEmailSender sender, IConfiguration config, CancellationToken ct) =>
         {
             if (string.IsNullOrWhiteSpace(req.Email) || !MailboxAddress.TryParse(req.Email, out var to) || !to.Address.Contains('@'))
                 return TypedResults.ValidationProblem(

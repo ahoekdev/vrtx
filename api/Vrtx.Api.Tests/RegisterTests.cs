@@ -8,7 +8,7 @@ using Vrtx.Api.Email;
 
 namespace Vrtx.Api.Tests;
 
-public class EmailConfirmationTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public class RegisterTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private class FakeEmailSender : IEmailSender
     {
@@ -33,10 +33,10 @@ public class EmailConfirmationTests(ApiFactory factory) : IClassFixture<ApiFacto
     }
 
     [Fact]
-    public async Task ValidEmail_SendsLinkToHomepage()
+    public async Task ValidEmail_SendsConfirmationLinkToHomepage()
     {
         var (client, fake) = Client();
-        var res = await client.PostAsJsonAsync("/auth/email-confirmations", new { email = "ann@example.com" });
+        var res = await client.PostAsJsonAsync("/auth/register", new { email = "ann@example.com" });
 
         Assert.Equal(HttpStatusCode.Accepted, res.StatusCode);
         var message = Assert.Single(fake.Sent);
@@ -52,7 +52,7 @@ public class EmailConfirmationTests(ApiFactory factory) : IClassFixture<ApiFacto
     public async Task InvalidEmail_Returns400AndSendsNothing(string? email)
     {
         var (client, fake) = Client();
-        var res = await client.PostAsJsonAsync("/auth/email-confirmations", new { email });
+        var res = await client.PostAsJsonAsync("/auth/register", new { email });
 
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
         Assert.Empty(fake.Sent);
@@ -62,7 +62,7 @@ public class EmailConfirmationTests(ApiFactory factory) : IClassFixture<ApiFacto
     public async Task SmtpNotConfigured_Returns503AndSendsNothing()
     {
         var (client, fake) = Client(smtpHost: "");
-        var res = await client.PostAsJsonAsync("/auth/email-confirmations", new { email = "ann@example.com" });
+        var res = await client.PostAsJsonAsync("/auth/register", new { email = "ann@example.com" });
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, res.StatusCode);
         Assert.Empty(fake.Sent);

@@ -49,7 +49,7 @@
         }
       }
     },
-    "/auth/email-confirmations": {
+    "/auth/register": {
       "post": {
         "tags": [
           "Auth"
@@ -58,7 +58,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EmailConfirmationRequest"
+                "$ref": "#/components/schemas/RegisterRequest"
               }
             }
           },
@@ -94,17 +94,6 @@
   },
   "components": {
     "schemas": {
-      "EmailConfirmationRequest": {
-        "required": [
-          "email"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          }
-        }
-      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -230,6 +219,17 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "RegisterRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
           }
         }
       }
