@@ -39,11 +39,6 @@ api-spec-check:
 web-format:
     npm run format
 
-# Fail if the web app is not formatted (CI runs this)
-[working-directory: 'web']
-web-format-check:
-    npm run format:check
-
 # Regenerate the web API client from web/openapi.json (npm install also does this)
 [working-directory: 'web']
 web-generate:

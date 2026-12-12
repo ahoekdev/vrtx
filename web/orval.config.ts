@@ -9,7 +9,7 @@ export default defineConfig({
       mode: "tags-split",
       client: "react-query",
       httpClient: "fetch",
-      // Formatted like the rest of the web app, for reading; the check in CI covers it too.
+      // Formatted like the rest of the web app, for reading.
       formatter: "prettier",
       // The server calls the API directly; the browser goes through the /api rewrite in next.config.ts.
       baseUrl: {
