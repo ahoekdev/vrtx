@@ -4,7 +4,6 @@ import { useGetLodgesInfinite } from "@/lib/api/__generated__/lodges/lodges";
 import { lodgesPaging } from "@/lib/api/lodges";
 
 export default function LodgeList() {
-  // The page prefetches the first page, so data is there on first render; the type still allows undefined.
   const {
     data,
     fetchNextPage,
