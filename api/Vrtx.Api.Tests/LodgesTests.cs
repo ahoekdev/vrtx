@@ -15,6 +15,8 @@ public class LodgesTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+        // The tests in this class share one database (IClassFixture); start each from an empty table.
+        await db.Lodges.ExecuteDeleteAsync();
         // One save per row: EF does not keep insert order within a batch, and uuidv7 ids follow insert order.
         foreach (var name in new[] { "Alpine Lodge", "Glacier Lodge", "Summit Lodge" })
         {
