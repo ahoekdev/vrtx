@@ -8,8 +8,8 @@ See [Run locally](../README.md#run-locally) in the root README.
 
 ## Configuration
 
-| Variable  | Used for |
-|-----------|----------|
+| Variable  | Used for                                                                                              |
+| --------- | ----------------------------------------------------------------------------------------------------- |
 | `API_URL` | Base URL of the API. Read at **build time** for the `/api/*` rewrite and at request time by the page. |
 
 ## Deploy

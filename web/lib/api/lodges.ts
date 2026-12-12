@@ -8,4 +8,5 @@ export const lodgesPaging = {
 };
 
 // For the server prefetch, which can't call a hook.
-export const lodgesInfiniteOptions = () => getGetLodgesInfiniteQueryOptions(undefined, { query: lodgesPaging });
+export const lodgesInfiniteOptions = () =>
+  getGetLodgesInfiniteQueryOptions(undefined, { query: lodgesPaging });

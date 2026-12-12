@@ -2,7 +2,9 @@ import { QueryClient, environmentManager } from "@tanstack/react-query";
 
 function makeQueryClient() {
   // staleTime > 0 so the browser does not refetch what the server just prefetched.
-  return new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
+  return new QueryClient({
+    defaultOptions: { queries: { staleTime: 60_000 } },
+  });
 }
 
 let browserQueryClient: QueryClient | undefined;

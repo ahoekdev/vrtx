@@ -1,0 +1,5 @@
+# Written by the API build (ADR 0007), not by hand.
+openapi.json
+package-lock.json
+# Orval output (ADR 0007).
+lib/api/__generated__
