@@ -1,0 +1,57 @@
+[private]
+default:
+    @just --list
+
+# Start everything in the compose file (Postgres)
+services:
+    docker compose up -d
+
+# Stop the compose services
+services-down:
+    docker compose down
+
+# Run the API on http://localhost:5080 (applies migrations on startup)
+api:
+    dotnet run --project api/Vrtx.Api
+
+# Run the API tests (needs Docker for the Postgres Testcontainer)
+[working-directory: 'api']
+api-test:
+    dotnet test
+
+# Run the web app on http://localhost:3000
+[working-directory: 'web']
+web:
+    npm run dev
+
+# Lint the web app
+[working-directory: 'web']
+web-lint:
+    npm run lint
+
+# Fail if web/openapi.json is out of date with the API (the Debug build rewrites it)
+api-spec-check:
+    dotnet build api/Vrtx.Api
+    git diff --exit-code web/openapi.json
+
+# Format the web app with Prettier
+[working-directory: 'web']
+web-format:
+    npm run format
+
+# Regenerate the web API client from web/openapi.json (npm install also does this)
+[working-directory: 'web']
+web-generate:
+    npm run generate
+
+# Type-check the web app against the generated client
+[working-directory: 'web']
+web-typecheck:
+    npm run typecheck
+
+# Install web and API dependencies; creates web/.env.local if it is missing
+setup:
+    cd web && npm ci
+    [ -f web/.env.local ] || cp web/.env.example web/.env.local
+    dotnet restore api
+    dotnet tool restore

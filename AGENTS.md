@@ -3,14 +3,18 @@
 Lodge-listing app: an ASP.NET Core API (`api/`) on Postgres, deployed to Railway. Design decisions live in `docs/adr/`; read them before changing architecture, and add an ADR for a new decision.
 
 ## Commands
-- Local database: `docker compose up -d postgres`
-- Build: `dotnet build api`
-- Test: `dotnet test` from `api/` (needs Docker: tests start a `postgres:18` Testcontainer)
-- Run: `dotnet run --project api/Vrtx.Api`, then `curl localhost:5080/health`
+Run from the repo root; `just` lists every recipe.
+- First time: `just setup`
+- Local services (Postgres): `just services`; stop with `just services-down`
+- Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer)
+- Run: `just api`, then `curl localhost:5080/health`; `just web` for the frontend on :3000
+- Lint web: `just web-lint`; type-check: `just web-typecheck`; format: `just web-format`. Claude Code formats web files on every edit (`.claude/settings.json` hook); other agents run `just web-format` before committing
+- After any API endpoint or DTO change: build the API (rewrites `web/openapi.json`), commit the spec, then `just web-generate` (ADR 0007)
 - After any model change: `dotnet ef migrations has-pending-model-changes --project api/Vrtx.Api`
 
 ## Code layout
-- One folder per feature (`api/Vrtx.Api/Lodges/`): the entity, its `IEntityTypeConfiguration<T>`, and later its endpoints.
+- One folder per feature (`api/Vrtx.Api/Lodges/`): the entity, its `IEntityTypeConfiguration<T>`, and its endpoints.
+- Map a feature's endpoints in a group tagged with the feature name (`MapGroup("/lodges").WithTags("Lodges")`); the web client gets one file per tag (ADR 0007).
 - The namespace follows the folder (`Vrtx.Api.Lodges`).
 - `AppDb` applies all configurations with `ApplyConfigurationsFromAssembly`; do not map entities in `OnModelCreating`.
 

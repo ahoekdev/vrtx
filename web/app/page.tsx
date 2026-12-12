@@ -1,18 +1,30 @@
-import type { LodgeSlice } from "@/lib/lodges";
+import { Suspense } from "react";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { getQueryClient } from "@/lib/api/get-query-client";
+import { getGetLodgesInfiniteQueryOptions } from "@/lib/api/__generated__/lodges/lodges";
+import { lodgesPaging } from "@/lib/api/lodges";
 import LodgeList from "./lodge-list";
 
-// Railway's private network is unreachable at build time, so render per request.
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
-  const res = await fetch(`${process.env.API_URL}/lodges`, { cache: "no-store" });
-  if (!res.ok) throw new Error(`GET /lodges failed: ${res.status}`);
-  const slice: LodgeSlice = await res.json();
-
+export default function Home() {
   return (
     <main>
       <h1>Lodges</h1>
-      <LodgeList initial={slice} />
+      <Suspense fallback={<p>Loading lodges…</p>}>
+        <Lodges />
+      </Suspense>
     </main>
+  );
+}
+
+async function Lodges() {
+  const queryClient = getQueryClient();
+  await queryClient.infiniteQuery(
+    getGetLodgesInfiniteQueryOptions(undefined, { query: lodgesPaging }),
+  );
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <LodgeList />
+    </HydrationBoundary>
   );
 }

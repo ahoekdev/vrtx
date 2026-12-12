@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Orval output (ADR 0007).
+    "lib/api/__generated__/**",
   ]),
 ]);
 
