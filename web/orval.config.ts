@@ -9,12 +9,15 @@ export default defineConfig({
       mode: "tags-split",
       client: "react-query",
       httpClient: "fetch",
-      // importPath is relative to `target`; Orval adjusts it for the per-tag folders.
-      baseUrl: { runtime: "apiBaseUrl", imports: [{ name: "apiBaseUrl", importPath: "../base-url" }] },
+      // The server calls the API directly; the browser goes through the /api rewrite in next.config.ts.
+      baseUrl: {
+        runtime: 'environmentManager.isServer() ? process.env.API_URL : "/api"',
+        imports: [{ name: "environmentManager", importPath: "@tanstack/react-query" }],
+      },
       override: {
         fetch: { includeHttpResponseReturnType: false, forceSuccessResponse: true },
         // An operation with a `cursor` param also gets a useInfinite* hook (ADR 0003 pagination).
-        // Operation id, not the URL: the URL holds apiBaseUrl, which differs on server and browser and would break hydration.
+        // Operation id, not the URL: the URL holds the base URL, which differs on server and browser and would break hydration.
         query: { useInfinite: true, useSuspenseInfiniteQuery: true, useInfiniteQueryParam: "cursor", useOperationIdAsQueryKey: true },
       },
     },
