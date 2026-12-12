@@ -1,13 +1,13 @@
 # 9. Server Components prefetch; TanStack Query owns client-side data
 
 ## Status
-Accepted. Amends ADR 7: Orval now generates TanStack Query hooks next to the `fetch` functions.
+Accepted. Amends ADR 7: Orval now generates TanStack Query hooks next to the `fetch` functions. Amended by ADR 10: the prefetch streams in under `<Suspense>`.
 
 ## Context
 `LodgeList` managed its own `useState` + `fetch` for loading, errors and the cursor. More client-side data work is coming (lists, mutations, cache invalidation), and hand-rolling that per component repeats the same state machine and has no shared cache.
 
 ## Decision
-- **Server Components fetch the first render** by prefetching into a per-request `QueryClient` and passing it to the client with `dehydrate` + `<HydrationBoundary>` (TanStack's Advanced SSR guide). The first page is in the HTML.
+- **Server Components fetch the first render** by prefetching into a per-request `QueryClient` and passing it to the client with `dehydrate` + `<HydrationBoundary>` (TanStack's Advanced SSR guide). The first page is in the HTML, streamed in under `<Suspense>` (ADR 10).
 - **TanStack Query handles everything after that** in the browser: pagination, mutations, refetching. No component keeps fetch state in `useState`.
 - Not `initialData`: it never replaces data already in the client cache, even when the server has fresher data, and it loses when the server fetched. Hydration merges by update time, and any component can read the query without prop drilling.
 - Orval uses `client: "react-query"` with `httpClient: "fetch"`. Each tag file exports plain `fetch` functions, hooks and query-option builders. Operations with a `cursor` parameter also get an infinite query (ADR 3).
@@ -15,7 +15,7 @@ Accepted. Amends ADR 7: Orval now generates TanStack Query hooks next to the `fe
 - Orval generates no paging for infinite queries, so `lib/api/lodges.ts` defines it once (`lodgesPaging`). The server prefetch builds its options from it, and client components pass it to the generated hook (`useGetLodgesInfinite`). Key and paging cannot drift.
 - One definition of "server": TanStack's `environmentManager.isServer()` chooses both the base URL (inlined into the generated client by Orval's `baseUrl.runtime`) and the `QueryClient`.
 - `lib/api/get-query-client.ts`: a new `QueryClient` per request on the server, one per session in the browser. Default `staleTime` is 60 s so the browser does not refetch what the server just prefetched.
-- A failed prefetch is not caught: the page fails to Next's error page, as before.
+- A failed prefetch is not caught: it renders `app/error.tsx` in a `200` response, because the page shell has already streamed (ADR 10).
 
 ## Consequences
 - Pagination, retries, request deduplication and cache invalidation come from the library instead of per-component code.
