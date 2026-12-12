@@ -23,8 +23,6 @@ namespace Vrtx.Api.Migrations
                 {
                     table.PrimaryKey("pk_lodge", x => x.id);
                 });
-
-            migrationBuilder.Sql("INSERT INTO lodge (name) VALUES ('Alpine Lodge'), ('Glacier Lodge'), ('Summit Lodge');");
         }
 
         /// <inheritdoc />

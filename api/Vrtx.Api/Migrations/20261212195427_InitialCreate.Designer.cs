@@ -12,7 +12,7 @@ using Vrtx.Api;
 namespace Vrtx.Api.Migrations
 {
     [DbContext(typeof(AppDb))]
-    [Migration("20261211103544_InitialCreate")]
+    [Migration("20261212195427_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />

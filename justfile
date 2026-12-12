@@ -54,3 +54,4 @@ setup:
     cd web && npm ci
     [ -f web/.env.local ] || cp web/.env.example web/.env.local
     dotnet restore api
+    dotnet tool restore
