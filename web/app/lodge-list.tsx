@@ -1,17 +1,17 @@
 "use client";
 
-import { useGetLodgesSuspenseInfinite } from "@/lib/api/__generated__/lodges/lodges";
+import { useGetLodgesInfinite } from "@/lib/api/__generated__/lodges/lodges";
 import { lodgesPaging } from "@/lib/api/lodges";
 
 export default function LodgeList() {
-  // Suspense variant: the page prefetches the first page, so data is always defined here.
+  // The page prefetches the first page, so data is there on first render; the type still allows undefined.
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
-    useGetLodgesSuspenseInfinite(undefined, { query: lodgesPaging });
+    useGetLodgesInfinite(undefined, { query: lodgesPaging });
 
   return (
     <>
       <ul>
-        {data.pages.flatMap((page) => page.items).map((l) => (
+        {data?.pages.flatMap((page) => page.items).map((l) => (
           <li key={l.id}>
             {l.name}
           </li>
