@@ -29,6 +29,15 @@ web:
 web-lint:
     npm run lint
 
+# Fail if a model change has no migration (dotnet-ef is a local tool in api/)
+[working-directory: 'api']
+api-migrations-check:
+    dotnet ef migrations has-pending-model-changes --project Vrtx.Api
+
+# Fail if any C# file is not formatted (whitespace, code style and analyzer fixes)
+api-format-check:
+    dotnet format api/Vrtx.slnx --verify-no-changes
+
 # Fail if web/openapi.json is out of date with the API (the Debug build rewrites it)
 api-spec-check:
     dotnet build api/Vrtx.Api
@@ -59,4 +68,4 @@ setup:
     cd web && npm ci
     [ -f web/.env.local ] || cp web/.env.example web/.env.local
     dotnet restore api
-    dotnet tool restore
+    cd api && dotnet tool restore

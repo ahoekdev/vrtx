@@ -39,4 +39,6 @@ Open http://localhost:3000.
 | `just web-format-check` | Fails if a web file is not formatted with Prettier (a pre-commit hook formats staged files) |
 | `just web-typecheck` | Type-checks the web app against the generated API client |
 | `just web-generate` | Regenerates the web API client from `web/openapi.json` |
+| `just api-format-check` | Fails if a C# file is not formatted (`dotnet format`) |
+| `just api-migrations-check` | Fails if a model change has no migration |
 | `just api-spec-check` | Fails if `web/openapi.json` is out of date with the API |

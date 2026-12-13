@@ -21,6 +21,7 @@ jobs:
       - uses: extractions/setup-just@v4
 
       - run: just api-spec-check
+      - run: just api-format-check
       # npm ci also generates the API client (postinstall).
       - run: npm ci
         working-directory: web
