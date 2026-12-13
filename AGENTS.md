@@ -8,7 +8,7 @@ Run from the repo root; `just` lists every recipe.
 - Local services (Postgres): `just services`; stop with `just services-down`
 - Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer)
 - Run: `just api`, then `curl localhost:5080/health`; `just web` for the frontend on :3000
-- Lint web: `just web-lint`; type-check: `just web-typecheck`; format: `just web-format`. Claude Code formats web files on every edit (`.claude/settings.json` hook); other agents run `just web-format` before committing
+- Lint web: `just web-lint`; type-check: `just web-typecheck`; format: `just web-format`. Claude Code formats web files on every edit (`.claude/settings.json` hook); a pre-commit hook formats and lints staged web files for everyone, and CI runs `just web-format-check` (ADR 0011)
 - After any API endpoint or DTO change: build the API (rewrites `web/openapi.json`), commit the spec, then `just web-generate` (ADR 0007)
 - After any model change: `dotnet ef migrations has-pending-model-changes --project api/Vrtx.Api`
 
