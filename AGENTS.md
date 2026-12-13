@@ -25,5 +25,5 @@ Run from the repo root; `just` lists every recipe.
 - Connection string is `ConnectionStrings:Default` in Npgsql key-value format (`Host=...;Username=...`), not a `postgresql://` URI.
 
 ## Workflow
-- Work comes from GitHub issues. Branch `<issue>-<slug>`, commit `type(scope): summary (#issue)`.
+- Work comes from GitHub issues. Branch `<issue>-<slug>` off `develop` (the default branch), and open the PR against `develop`. Commit `type(scope): summary (#issue)`.
 - PR review: answer each question in its own thread. Change code only when the reviewer asks for it ("do it"); otherwise explain and offer.
