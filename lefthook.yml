@@ -1,4 +1,7 @@
 # Git hooks (ADR 0011). npm install at the repo root installs them.
+# Fail the commit, rather than skip the hook, if the lefthook binary is missing.
+assert_lefthook_installed: true
+
 pre-commit:
   jobs:
     - name: web
