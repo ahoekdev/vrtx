@@ -4,16 +4,14 @@ import { useState } from "react";
 import { usePostAuthRegister } from "@/lib/api/__generated__/auth/auth";
 import { errorMessages } from "./error-messages";
 
+const empty = { email: "", password: "" };
+
 export default function RegisterForm() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [fields, setFields] = useState(empty);
   const { mutate, isPending, isSuccess, isError, error, variables } =
     usePostAuthRegister({
       mutation: {
-        onSuccess: () => {
-          setEmail("");
-          setPassword("");
-        },
+        onSuccess: () => setFields(empty),
       },
     });
 
@@ -21,7 +19,7 @@ export default function RegisterForm() {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        mutate({ data: { email, password } });
+        mutate({ data: fields });
       }}
     >
       <label htmlFor="email">Email</label>
@@ -30,8 +28,8 @@ export default function RegisterForm() {
         type="email"
         required
         autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        value={fields.email}
+        onChange={(e) => setFields({ ...fields, email: e.target.value })}
       />
       <label htmlFor="password">Password</label>
       <input
@@ -40,8 +38,8 @@ export default function RegisterForm() {
         required
         minLength={12}
         autoComplete="new-password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        value={fields.password}
+        onChange={(e) => setFields({ ...fields, password: e.target.value })}
       />
       <button type="submit" disabled={isPending}>
         Register
