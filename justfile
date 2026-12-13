@@ -29,6 +29,11 @@ web:
 web-lint:
     npm run lint
 
+# Lint the web app's CSS (CSS Modules) with stylelint
+[working-directory: 'web']
+web-stylelint:
+    npm run lint:css
+
 # Fail if a model change has no migration (dotnet-ef is a local tool in api/)
 [working-directory: 'api']
 api-migrations-check:
