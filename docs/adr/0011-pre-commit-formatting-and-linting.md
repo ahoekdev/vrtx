@@ -8,7 +8,7 @@ Only Claude Code formatted web files, through an edit hook in `.claude/settings.
 
 ## Decision
 - A Husky `pre-commit` hook (`web/.husky/pre-commit`) runs lint-staged from the repo root, so it finds one config per folder:
-  - `web/.lintstagedrc.json`: Prettier and ESLint on staged web files.
+  - `web/.lintstagedrc.mjs`: Prettier and ESLint on staged web files.
   - `api/.lintstagedrc.mjs`: `dotnet format whitespace` on staged C# files. It turns lint-staged's absolute paths into relative ones, because `--include` only takes relative paths. Full `dotnet format` loads the solution and takes about 25 seconds, too slow for a hook.
   Only staged files are checked, so the hook stays fast. `npm install` installs the hook through the `prepare` script; Git's root is the repo root, so it runs `cd .. && husky web/.husky`.
 - `eslint-config-prettier` is the last item in `web/eslint.config.mjs`: ESLint checks logic, Prettier owns style.
