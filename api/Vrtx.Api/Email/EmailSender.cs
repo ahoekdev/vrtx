@@ -13,7 +13,9 @@ public abstract class EmailSender(IOptions<EmailOptions> email, IOptions<WebOpti
 
     public Task SendConfirmationLinkAsync(IdentityUser<Guid> user, string email, string confirmationLink)
     {
-        // Identity links to the private API and HTML-encodes it; send people to the web's /confirm page with the same query.
+        // Identity's link points at its own endpoint on the private API: /auth/confirmEmail?userId=…&code=…, plus &changedEmail=…
+        // after an address change. People can't reach the API, so the email links to the web's /confirm page with that same query,
+        // and the page passes it on to the API. Identity HTML-encodes the link; decode it first.
         var query = new Uri(WebUtility.HtmlDecode(confirmationLink)).Query;
         return SendAsync(email, "Confirm your email address", $"""
             Please confirm your email address by visiting:
