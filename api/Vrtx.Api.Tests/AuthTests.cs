@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -114,5 +115,14 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var error = Assert.Throws<OptionsValidationException>(() => app.Services);
         Assert.Contains("Port", error.Message);
+    }
+
+    [Fact]
+    public void ProductionWithoutResendKey_StopsStartup()
+    {
+        var app = factory.WithWebHostBuilder(b => b.UseEnvironment("Production"));
+
+        var error = Assert.Throws<OptionsValidationException>(() => app.Services);
+        Assert.Contains("Resend:ApiKey is required.", error.Message);
     }
 }

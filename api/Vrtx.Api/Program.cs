@@ -11,7 +11,7 @@ builder.Services.AddDbContext<AppDb>(o => o.UseNpgsql(builder.Configuration.GetC
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDb>();
 builder.Services.AddAuth();
-builder.Services.AddEmail(builder.Configuration, validateOnStart: !generatingOpenApi);
+builder.AddEmail(validate: !generatingOpenApi);
 
 var app = builder.Build();
 

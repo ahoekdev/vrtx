@@ -5,32 +5,33 @@ namespace Vrtx.Api.Email;
 
 public static class EmailServices
 {
-    // Resend in production, SMTP (Mailpit) locally (ADR 0012). validateOnStart is false only for build-time OpenAPI generation.
-    public static IServiceCollection AddEmail(this IServiceCollection services, IConfiguration config, bool validateOnStart)
+    // SMTP (Mailpit) in Development, Resend everywhere else (ADR 0012). Missing settings stop startup.
+    // validate is false only for build-time OpenAPI generation, which has no email settings.
+    public static IHostApplicationBuilder AddEmail(this IHostApplicationBuilder builder, bool validate)
     {
-        var email = services.AddOptions<EmailOptions>().BindConfiguration("Email").ValidateDataAnnotations();
-        var web = services.AddOptions<WebOptions>().BindConfiguration("Web").ValidateDataAnnotations();
-
-        var resendKey = config["Resend:ApiKey"];
-        if (!string.IsNullOrEmpty(resendKey))
+        var services = builder.Services;
+        void Bind<T>(string section) where T : class
         {
-            services.AddResend(o => o.ApiToken = resendKey);
-            services.AddTransient<IEmailSender<IdentityUser<Guid>>, ResendEmailSender>();
+            var options = services.AddOptions<T>().BindConfiguration(section);
+            if (validate) options.ValidateDataAnnotations().ValidateOnStart();
         }
-        else if (!string.IsNullOrEmpty(config["Smtp:Host"]))
+
+        Bind<EmailOptions>("Email");
+        Bind<WebOptions>("Web");
+
+        if (builder.Environment.IsDevelopment())
         {
-            var smtp = services.AddOptions<SmtpOptions>().BindConfiguration("Smtp").ValidateDataAnnotations();
-            if (validateOnStart) smtp.ValidateOnStart();
+            Bind<SmtpOptions>("Smtp");
             services.AddSingleton<IEmailSender<IdentityUser<Guid>>, SmtpEmailSender>();
         }
-        else if (validateOnStart)
-            throw new InvalidOperationException("No email delivery: set Resend:ApiKey (production) or Smtp:Host (local) (ADR 0012).");
-
-        if (validateOnStart)
+        else
         {
-            email.ValidateOnStart();
-            web.ValidateOnStart();
+            services.AddResend(o => o.ApiToken = builder.Configuration["Resend:ApiKey"]!);
+            if (validate)
+                services.AddOptions<ResendClientOptions>()
+                    .Validate(o => !string.IsNullOrEmpty(o.ApiToken), "Resend:ApiKey is required.").ValidateOnStart();
+            services.AddTransient<IEmailSender<IdentityUser<Guid>>, ResendEmailSender>();
         }
-        return services;
+        return builder;
     }
 }

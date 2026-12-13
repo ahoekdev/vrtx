@@ -14,7 +14,7 @@ public class WebOptions
     [Required, Url] public string BaseUrl { get; set; } = "";
 }
 
-// Checked on startup only when SMTP is the chosen delivery (AddEmail). No default port: providers differ (587, 465, Mailpit's 1025).
+// Checked on startup in Development, where SMTP delivers email (AddEmail). No default port: providers differ (587, 465, Mailpit's 1025).
 public class SmtpOptions
 {
     [Required] public string Host { get; set; } = "";
