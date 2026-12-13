@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Vrtx.Api.Email;
 
-// The emails Identity sends; subclasses only deliver them (ADR 0011).
+// The emails Identity sends; subclasses only deliver them (ADR 0012).
 public abstract class EmailSender(IConfiguration config) : IEmailSender<IdentityUser<Guid>>
 {
     protected IConfiguration Config => config;

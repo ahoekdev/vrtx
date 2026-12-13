@@ -5,12 +5,12 @@ Lodge-listing app: an ASP.NET Core API (`api/`) on Postgres, deployed to Railway
 ## Commands
 Run from the repo root; `just` lists every recipe.
 - First time: `just setup`
-- Local services (Postgres, Mailpit): `just services`; stop with `just services-down`. Mail the API sends lands in Mailpit at http://localhost:8025 (ADR 0011)
+- Local services (Postgres, Mailpit): `just services`; stop with `just services-down`. Mail the API sends lands in Mailpit at http://localhost:8025 (ADR 0012)
 - Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer)
 - Run: `just api`, then `curl localhost:5080/health`; `just web` for the frontend on :3000
-- Lint web: `just web-lint`; type-check: `just web-typecheck`; format: `just web-format`. Claude Code formats web files on every edit (`.claude/settings.json` hook); other agents run `just web-format` before committing
+- Lint web: `just web-lint`; type-check: `just web-typecheck`; format: `just web-format`. A pre-commit hook formats and lints staged web files and formats staged C# files (Lefthook, installed by `npm install` at the root); CI runs `just web-format-check` and `just api-format-check` (ADR 0011)
 - After any API endpoint or DTO change: build the API (rewrites `web/openapi.json`), commit the spec, then `just web-generate` (ADR 0007)
-- After any model change: `dotnet ef migrations has-pending-model-changes --project api/Vrtx.Api`
+- After any model change: `just api-migrations-check` (`dotnet-ef` is a local tool in `api/dotnet-tools.json`; run `dotnet ef` from `api/`)
 
 ## Code layout
 - One folder per feature (`api/Vrtx.Api/Lodges/`): the entity, its `IEntityTypeConfiguration<T>`, and its endpoints.

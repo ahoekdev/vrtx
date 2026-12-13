@@ -10,7 +10,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql
 
-  # Catches all mail the API sends locally; inbox at http://localhost:8025 (ADR 0011).
+  # Catches all mail the API sends locally; inbox at http://localhost:8025 (ADR 0012).
   mailpit:
     image: axllent/mailpit
     ports:

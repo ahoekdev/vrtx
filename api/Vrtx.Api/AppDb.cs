@@ -12,7 +12,7 @@ public class AppDb(DbContextOptions<AppDb> options)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Identity maps its own tables (ADR 0012); our configurations come after so they can adjust them.
+        // Identity maps its own tables (ADR 0013); our configurations come after so they can adjust them.
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDb).Assembly);
     }

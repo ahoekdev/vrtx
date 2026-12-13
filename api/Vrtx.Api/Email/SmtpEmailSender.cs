@@ -5,7 +5,7 @@ using MimeKit;
 
 namespace Vrtx.Api.Email;
 
-// SMTP with MailKit, used locally with Mailpit (ADR 0011). No credentials or TLS settings: Railway's Hobby plan blocks SMTP, so production uses Resend.
+// SMTP with MailKit, used locally with Mailpit (ADR 0012). No credentials or TLS settings: Railway's Hobby plan blocks SMTP, so production uses Resend.
 public class SmtpEmailSender(IConfiguration config) : EmailSender(config)
 {
     protected override async Task SendAsync(string to, string subject, string text)

@@ -11,7 +11,7 @@ builder.Services.AddDbContext<AppDb>(o => o.UseNpgsql(builder.Configuration.GetC
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDb>();
 
-// Passwords: length over composition rules (ADR 0012).
+// Passwords: length over composition rules (ADR 0013).
 builder.Services.AddAuthorization();
 builder.Services.AddIdentityApiEndpoints<IdentityUser<Guid>>(o =>
     {
@@ -24,7 +24,7 @@ builder.Services.AddIdentityApiEndpoints<IdentityUser<Guid>>(o =>
     })
     .AddEntityFrameworkStores<AppDb>();
 
-// Resend in production, SMTP (Mailpit) locally (ADR 0011).
+// Resend in production, SMTP (Mailpit) locally (ADR 0012).
 var resendConfigured = !string.IsNullOrEmpty(builder.Configuration["Resend:ApiKey"]);
 var smtpConfigured = !string.IsNullOrEmpty(builder.Configuration["Smtp:Host"]);
 if (resendConfigured)
@@ -40,7 +40,7 @@ var app = builder.Build();
 if (System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name != "GetDocument.Insider")
 {
     if (!resendConfigured && !smtpConfigured)
-        throw new InvalidOperationException("Email is not configured: set Resend:ApiKey or Smtp:Host (ADR 0011).");
+        throw new InvalidOperationException("Email is not configured: set Resend:ApiKey or Smtp:Host (ADR 0012).");
 
     using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<AppDb>().Database.MigrateAsync();

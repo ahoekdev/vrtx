@@ -1,10 +1,10 @@
-# 11. Email from the API: SMTP locally, Resend in production
+# 12. Email from the API: SMTP locally, Resend in production
 
 ## Status
 Accepted
 
 ## Context
-Registration (ADR 12) sends a confirmation email, and password resets will send codes. ASP.NET Core Identity writes these emails but never delivers them: it calls an `IEmailSender<TUser>` that the app provides. Railway's Hobby plan blocks outbound SMTP, so production cannot use SMTP at all.
+Registration (ADR 13) sends a confirmation email, and password resets will send codes. ASP.NET Core Identity writes these emails but never delivers them: it calls an `IEmailSender<TUser>` that the app provides. Railway's Hobby plan blocks outbound SMTP, so production cannot use SMTP at all.
 
 ## Decision
 - **The API sends email**, through one `IEmailSender<IdentityUser<Guid>>` (`Email/`). A shared base class, `EmailSender`, writes the texts (plain text, inline). The subclasses only deliver them.
