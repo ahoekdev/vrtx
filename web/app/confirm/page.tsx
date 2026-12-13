@@ -5,7 +5,7 @@ import { getMapIdentityApiAuthConfirmEmailUrl } from "@/lib/api/__generated__/au
 export default function ConfirmPage({ searchParams }: PageProps<"/confirm">) {
   return (
     <main>
-      <h1>Confirm your email address</h1>
+      <h1>Email confirmation</h1>
       <Suspense fallback={<p>Confirming…</p>}>
         <Result searchParams={searchParams} />
       </Suspense>
