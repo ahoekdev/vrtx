@@ -15,5 +15,5 @@ Only Claude Code formatted web files, through an edit hook in `.claude/settings.
 
 ## Consequences
 - Unformatted code fails CI; `just web-format` fixes it.
-- ESLint warnings do not block a commit, matching CI.
+- ESLint runs with `--max-warnings 0` in the hook and in CI: a warning blocks a commit and fails the pull request.
 - The Orval output is in `.prettierignore`: it is gitignored and regenerated.
