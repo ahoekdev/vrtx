@@ -1,13 +1,13 @@
 using System.Net;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 
 namespace Vrtx.Api.Email;
 
 // The emails Identity sends; subclasses only deliver them (ADR 0012).
-public abstract class EmailSender(IConfiguration config) : IEmailSender<IdentityUser<Guid>>
+public abstract class EmailSender(IOptions<EmailOptions> email, IOptions<WebOptions> web) : IEmailSender<IdentityUser<Guid>>
 {
-    protected IConfiguration Config => config;
-    protected string From => config["Email:From"]!;
+    protected string From => email.Value.From;
 
     protected abstract Task SendAsync(string to, string subject, string text);
 
@@ -17,7 +17,7 @@ public abstract class EmailSender(IConfiguration config) : IEmailSender<Identity
         var query = new Uri(WebUtility.HtmlDecode(confirmationLink)).Query;
         return SendAsync(email, "Confirm your email address", $"""
             Please confirm your email address by visiting:
-            {config["Web:BaseUrl"]!.TrimEnd('/')}/confirm{query}
+            {web.Value.BaseUrl.TrimEnd('/')}/confirm{query}
 
             If you didn't create an account, you can ignore this email.
             """);

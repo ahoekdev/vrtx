@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Resend;
 using Vrtx.Api.Email;
 
@@ -25,16 +25,13 @@ public class ResendEmailSenderTests
 
     private static ResendEmailSender Sender(FakeHandler handler)
     {
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Email:From"] = "Vrtx <no-reply@vrtx-tours.com>",
-            ["Web:BaseUrl"] = "https://web.test",
-        }).Build();
         // Registered as in Program.cs, with the fake handler instead of the network.
         var services = new ServiceCollection();
         services.AddResend(o => o.ApiToken = "re_test").ConfigurePrimaryHttpMessageHandler(() => handler);
         var resend = services.BuildServiceProvider().CreateScope().ServiceProvider.GetRequiredService<IResend>();
-        return new ResendEmailSender(resend, config);
+        return new ResendEmailSender(resend,
+            Options.Create(new EmailOptions { From = "Vrtx <no-reply@vrtx-tours.com>" }),
+            Options.Create(new WebOptions { BaseUrl = "https://web.test" }));
     }
 
     [Fact]

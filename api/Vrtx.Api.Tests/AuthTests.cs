@@ -3,8 +3,8 @@ using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Vrtx.Api.Email;
 
 namespace Vrtx.Api.Tests;
@@ -14,7 +14,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private const string Password = "correct horse battery";
 
     // Our real email texts, captured instead of delivered.
-    private class CapturingEmailSender(IConfiguration config) : EmailSender(config)
+    private class CapturingEmailSender(IOptions<EmailOptions> email, IOptions<WebOptions> web) : EmailSender(email, web)
     {
         public List<(string To, string Subject, string Text)> Sent { get; } = [];
 
@@ -33,7 +33,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         {
             b.UseSetting("Web:BaseUrl", "http://web.test");
             b.ConfigureTestServices(s => s.AddSingleton<IEmailSender<IdentityUser<Guid>>>(sp =>
-                sender = new CapturingEmailSender(sp.GetRequiredService<IConfiguration>())));
+                sender = ActivatorUtilities.CreateInstance<CapturingEmailSender>(sp)));
         });
         var client = app.CreateClient();
         _ = app.Services.GetRequiredService<IEmailSender<IdentityUser<Guid>>>();
@@ -96,5 +96,14 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var res = await client.GetAsync($"/auth/confirmEmail?userId={Guid.NewGuid()}&code=bad");
         Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
+    }
+
+    [Fact]
+    public void MissingEmailFrom_StopsStartup()
+    {
+        var app = factory.WithWebHostBuilder(b => b.UseSetting("Email:From", ""));
+
+        var error = Assert.Throws<OptionsValidationException>(() => app.Services);
+        Assert.Contains("From", error.Message);
     }
 }
