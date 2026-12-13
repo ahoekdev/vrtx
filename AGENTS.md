@@ -14,6 +14,7 @@ Run from the repo root; `just` lists every recipe.
 
 ## Code layout
 - One folder per feature (`api/Vrtx.Api/Lodges/`): the entity, its `IEntityTypeConfiguration<T>`, and its endpoints.
+- A feature registers its services in an `Add<Feature>()` extension in its folder (`builder.Services.AddEmail(…)`), so `Program.cs` stays a list.
 - Map a feature's endpoints in a group tagged with the feature name (`MapGroup("/lodges").WithTags("Lodges")`); the web client gets one file per tag (ADR 0007).
 - The namespace follows the folder (`Vrtx.Api.Lodges`).
 - `AppDb` applies all configurations with `ApplyConfigurationsFromAssembly`; do not map entities in `OnModelCreating`.
