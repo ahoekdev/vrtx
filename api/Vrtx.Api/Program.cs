@@ -5,8 +5,7 @@ using Vrtx.Api.Email;
 using Vrtx.Api.Lodges;
 
 var builder = WebApplication.CreateBuilder(args);
-// Build-time OpenAPI generation runs this file without a database or email settings; it skips the checks on both.
-var generatingOpenApi = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
+var generatingOpenApi = IsGeneratingOpenApi();
 
 builder.Services.AddDbContext<AppDb>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Default")).UseSnakeCaseNamingConvention());
 builder.Services.AddOpenApi();
@@ -27,3 +26,9 @@ app.MapLodges();
 app.MapAuth();
 
 app.Run();
+
+// Build-time OpenAPI generation (ADR 0007) runs this file without a database or email settings, so startup skips the checks
+// on both. The check is Microsoft's: https://learn.microsoft.com/aspnet/core/fundamentals/openapi/aspnetcore-openapi
+// ("Customize runtime behavior during build-time document generation").
+static bool IsGeneratingOpenApi() =>
+    System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
