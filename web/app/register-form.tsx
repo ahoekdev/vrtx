@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { usePostAuthRegister } from "@/lib/api/__generated__/auth/auth";
+import { errorMessages } from "./error-messages";
 
 export default function RegisterForm() {
   const [email, setEmail] = useState("");
@@ -15,8 +16,6 @@ export default function RegisterForm() {
         },
       },
     });
-  // Identity groups its messages by code: { PasswordTooShort: ["…"], DuplicateUserName: ["…"] }.
-  const messages = Object.values(error?.info?.errors ?? {}).flat();
 
   return (
     <form
@@ -52,11 +51,9 @@ export default function RegisterForm() {
       )}
       {isError && (
         <ul role="alert">
-          {messages.length > 0 ? (
-            messages.map((m) => <li key={m}>{m}</li>)
-          ) : (
-            <li>Something went wrong.</li>
-          )}
+          {errorMessages(error).map((m) => (
+            <li key={m}>{m}</li>
+          ))}
         </ul>
       )}
     </form>
