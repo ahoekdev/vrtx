@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { usePostAuthRegister } from "@/lib/api/__generated__/auth/auth";
-import { errorMessages } from "./error-messages";
+import {
+  usePostAuthRegister,
+  type PostAuthRegisterMutationError,
+} from "@/lib/api/__generated__/auth/auth";
 
 const empty = { email: "", password: "" };
 
@@ -57,4 +59,10 @@ export default function RegisterForm() {
       )}
     </form>
   );
+}
+
+// Identity groups its messages by code: { PasswordTooShort: ["…"], DuplicateUserName: ["…"] }.
+function errorMessages(error: PostAuthRegisterMutationError): string[] {
+  const messages = Object.values(error.info?.errors ?? {}).flat();
+  return messages.length > 0 ? messages : ["Something went wrong."];
 }
