@@ -14,9 +14,9 @@ public class WebOptions
     [Required, Url] public string BaseUrl { get; set; } = "";
 }
 
-// Only read when SMTP is the chosen delivery, which Program.cs decides from Smtp:Host.
+// Checked on startup only when SMTP is the chosen delivery (AddEmail). No default port: providers differ (587, 465, Mailpit's 1025).
 public class SmtpOptions
 {
-    public string Host { get; set; } = "";
-    public int Port { get; set; } = 25;
+    [Required] public string Host { get; set; } = "";
+    [Range(1, 65535)] public int Port { get; set; }
 }

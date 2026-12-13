@@ -10,7 +10,6 @@ public static class EmailServices
     {
         var email = services.AddOptions<EmailOptions>().BindConfiguration("Email").ValidateDataAnnotations();
         var web = services.AddOptions<WebOptions>().BindConfiguration("Web").ValidateDataAnnotations();
-        services.AddOptions<SmtpOptions>().BindConfiguration("Smtp");
 
         var resendKey = config["Resend:ApiKey"];
         if (!string.IsNullOrEmpty(resendKey))
@@ -19,7 +18,11 @@ public static class EmailServices
             services.AddTransient<IEmailSender<IdentityUser<Guid>>, ResendEmailSender>();
         }
         else if (!string.IsNullOrEmpty(config["Smtp:Host"]))
+        {
+            var smtp = services.AddOptions<SmtpOptions>().BindConfiguration("Smtp").ValidateDataAnnotations();
+            if (validateOnStart) smtp.ValidateOnStart();
             services.AddSingleton<IEmailSender<IdentityUser<Guid>>, SmtpEmailSender>();
+        }
         else if (validateOnStart)
             throw new InvalidOperationException("No email delivery: set Resend:ApiKey (production) or Smtp:Host (local) (ADR 0012).");
 

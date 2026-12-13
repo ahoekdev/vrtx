@@ -106,4 +106,13 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var error = Assert.Throws<OptionsValidationException>(() => app.Services);
         Assert.Contains("From", error.Message);
     }
+
+    [Fact]
+    public void SmtpWithoutPort_StopsStartup() // a missing Smtp:Port binds to 0
+    {
+        var app = factory.WithWebHostBuilder(b => b.UseSetting("Smtp:Port", "0"));
+
+        var error = Assert.Throws<OptionsValidationException>(() => app.Services);
+        Assert.Contains("Port", error.Message);
+    }
 }
