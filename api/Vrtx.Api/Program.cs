@@ -11,7 +11,8 @@ builder.Services.AddDbContext<AppDb>(o => o.UseNpgsql(builder.Configuration.GetC
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDb>();
 builder.Services.AddAuth();
-builder.AddEmail(validate: !generatingOpenApi);
+// Skipped while generating the spec: Identity's built-in no-op sender stands in, and there are no email settings to check.
+if (!generatingOpenApi) builder.AddEmail();
 
 var app = builder.Build();
 
