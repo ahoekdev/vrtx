@@ -65,6 +65,7 @@ web-typecheck:
 
 # Install web and API dependencies; creates web/.env.local if it is missing
 setup:
+    npm ci
     cd web && npm ci
     [ -f web/.env.local ] || cp web/.env.example web/.env.local
     dotnet restore api

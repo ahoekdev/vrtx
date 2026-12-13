@@ -11,7 +11,7 @@ Only Claude Code formatted web files, through an edit hook in `.claude/settings.
   - `web/`: Prettier and ESLint on staged web files.
   - `api/`: `dotnet format whitespace` on staged C# files. Full `dotnet format` loads the solution and takes about 25 seconds, too slow for a hook.
   Each job runs in its folder (`root`) on that folder's staged files only, with paths relative to it, and re-stages what it fixed (`stage_fixed`).
-- Lefthook rather than Husky + lint-staged: one config for both the web app and the API, and the API's hook does not depend on JS config files in `web/`. Lefthook is installed as an npm dev dependency of `web/`, whose `npm install` installs the Git hooks; the hook finds the binary in `web/node_modules` because `web/` is a configured `root`.
+- Lefthook rather than Husky + lint-staged: one config for both the web app and the API, and the API's hook does not depend on JS config files in `web/`. Lefthook is the only dependency of a private root `package.json`: `npm install` at the root (`just setup`) installs it and the Git hooks, so neither the API nor its hook depends on `web/`.
 - `eslint-config-prettier` is the last item in `web/eslint.config.mjs`: ESLint checks logic, Prettier owns style.
 - CI runs `just web-format-check` (`prettier . --check`) and `just api-format-check` (`dotnet format --verify-no-changes`: whitespace, code style and analyzer fixes), because a hook can be skipped with `--no-verify`.
 - `.vscode/settings.json` formats on save with Prettier.

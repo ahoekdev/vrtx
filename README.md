@@ -29,7 +29,7 @@ Open http://localhost:3000.
 | Recipe | Does |
 |---|---|
 | `just` | Lists the recipes |
-| `just setup` | Installs web dependencies, creates `web/.env.local` if it's missing, restores the API |
+| `just setup` | Installs the Git hooks (Lefthook) and web dependencies, creates `web/.env.local` if it's missing, restores the API |
 | `just services` | Starts everything in `docker-compose.yml` (Postgres) |
 | `just services-down` | Stops it |
 | `just api` | Runs the API on http://localhost:5080; it applies migrations on startup |

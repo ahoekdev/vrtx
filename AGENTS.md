@@ -8,7 +8,7 @@ Run from the repo root; `just` lists every recipe.
 - Local services (Postgres): `just services`; stop with `just services-down`
 - Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer)
 - Run: `just api`, then `curl localhost:5080/health`; `just web` for the frontend on :3000
-- Lint web: `just web-lint`; type-check: `just web-typecheck`; format: `just web-format`. A pre-commit hook formats and lints staged web files and formats staged C# files (installed by `npm install`); CI runs `just web-format-check` and `just api-format-check` (ADR 0011)
+- Lint web: `just web-lint`; type-check: `just web-typecheck`; format: `just web-format`. A pre-commit hook formats and lints staged web files and formats staged C# files (Lefthook, installed by `npm install` at the root); CI runs `just web-format-check` and `just api-format-check` (ADR 0011)
 - After any API endpoint or DTO change: build the API (rewrites `web/openapi.json`), commit the spec, then `just web-generate` (ADR 0007)
 - After any model change: `just api-migrations-check` (`dotnet-ef` is a local tool in `api/dotnet-tools.json`; run `dotnet ef` from `api/`)
 

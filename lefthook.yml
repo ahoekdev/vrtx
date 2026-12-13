@@ -1,4 +1,4 @@
-# Git hooks (ADR 0011). The lefthook npm package in web/ installs them on npm install.
+# Git hooks (ADR 0011). npm install at the repo root installs them.
 pre-commit:
   jobs:
     - name: web
