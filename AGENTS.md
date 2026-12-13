@@ -17,6 +17,7 @@ Run from the repo root; `just` lists every recipe.
 - Map a feature's endpoints in a group tagged with the feature name (`MapGroup("/lodges").WithTags("Lodges")`); the web client gets one file per tag (ADR 0007).
 - The namespace follows the folder (`Vrtx.Api.Lodges`).
 - `AppDb` applies all configurations with `ApplyConfigurationsFromAssembly`; do not map entities in `OnModelCreating`.
+- Web: don't destructure a hook's result. Name it after the hook without `use` and use dot notation (`const postAuthRegister = usePostAuthRegister(); postAuthRegister.mutate(…)`). ESLint enforces the no-destructuring part.
 
 ## Migrations
 - Applied on API startup (ADR 0005). Never edit a migration that has been pushed; add a new one.

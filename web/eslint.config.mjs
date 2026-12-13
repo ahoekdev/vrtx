@@ -5,6 +5,20 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      // Hook results stay one object, named after the hook without `use` (AGENTS.md).
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "VariableDeclarator[id.type='ObjectPattern'] > CallExpression[callee.name=/^use[A-Z]/]",
+          message:
+            "Don't destructure a hook's result: name it after the hook without `use` and use dot notation.",
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

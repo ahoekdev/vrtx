@@ -8,18 +8,17 @@ const empty = { email: "", password: "" };
 
 export default function RegisterForm() {
   const [fields, setFields] = useState(empty);
-  const { mutate, isPending, isSuccess, isError, error, variables } =
-    usePostAuthRegister({
-      mutation: {
-        onSuccess: () => setFields(empty),
-      },
-    });
+  const postAuthRegister = usePostAuthRegister({
+    mutation: {
+      onSuccess: () => setFields(empty),
+    },
+  });
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        mutate({ data: fields });
+        postAuthRegister.mutate({ data: fields });
       }}
     >
       <label htmlFor="email">Email</label>
@@ -41,15 +40,17 @@ export default function RegisterForm() {
         value={fields.password}
         onChange={(e) => setFields({ ...fields, password: e.target.value })}
       />
-      <button type="submit" disabled={isPending}>
+      <button type="submit" disabled={postAuthRegister.isPending}>
         Register
       </button>
-      {isSuccess && (
-        <p role="status">Check your inbox at {variables.data.email}</p>
+      {postAuthRegister.isSuccess && (
+        <p role="status">
+          Check your inbox at {postAuthRegister.variables.data.email}
+        </p>
       )}
-      {isError && (
+      {postAuthRegister.isError && (
         <ul role="alert">
-          {errorMessages(error).map((m) => (
+          {errorMessages(postAuthRegister.error).map((m) => (
             <li key={m}>{m}</li>
           ))}
         </ul>
