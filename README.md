@@ -24,13 +24,13 @@ just api
 just web
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Email the app sends lands in Mailpit at http://localhost:8025.
 
 | Recipe | Does |
 |---|---|
 | `just` | Lists the recipes |
 | `just setup` | Installs web dependencies, creates `web/.env.local` if it's missing, restores the API |
-| `just services` | Starts everything in `docker-compose.yml` (Postgres) |
+| `just services` | Starts everything in `docker-compose.yml` (Postgres, Mailpit) |
 | `just services-down` | Stops it |
 | `just api` | Runs the API on http://localhost:5080; it applies migrations on startup |
 | `just api-test` | Runs the API tests (needs Docker) |

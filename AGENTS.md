@@ -5,7 +5,7 @@ Lodge-listing app: an ASP.NET Core API (`api/`) on Postgres, deployed to Railway
 ## Commands
 Run from the repo root; `just` lists every recipe.
 - First time: `just setup`
-- Local services (Postgres): `just services`; stop with `just services-down`
+- Local services (Postgres, Mailpit): `just services`; stop with `just services-down`. Mail the API sends lands in Mailpit at http://localhost:8025 (ADR 0011)
 - Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer)
 - Run: `just api`, then `curl localhost:5080/health`; `just web` for the frontend on :3000
 - Lint web: `just web-lint`; type-check: `just web-typecheck`; format: `just web-format`. Claude Code formats web files on every edit (`.claude/settings.json` hook); other agents run `just web-format` before committing
