@@ -1,2 +1,0 @@
-# Runs from the repo root so lint-staged finds web/ and api/ configs.
-web/node_modules/.bin/lint-staged

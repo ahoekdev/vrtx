@@ -1,0 +1,18 @@
+# Git hooks (ADR 0011). The lefthook npm package in web/ installs them on npm install.
+pre-commit:
+  jobs:
+    - name: web
+      root: "web/"
+      glob: "*.{js,jsx,mjs,ts,tsx}"
+      run: npx prettier --write {staged_files} && npx eslint --max-warnings 0 {staged_files}
+      stage_fixed: true
+    - name: web-other
+      root: "web/"
+      glob: "*.{json,md,css}"
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+    - name: api
+      root: "api/"
+      glob: "*.cs"
+      run: dotnet format whitespace Vrtx.slnx --include {staged_files}
+      stage_fixed: true

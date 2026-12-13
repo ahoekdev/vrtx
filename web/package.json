@@ -11,8 +11,7 @@
     "generate": "orval",
     "postinstall": "npm run generate",
     "typecheck": "next typegen && tsc --noEmit",
-    "format:check": "prettier . --check",
-    "prepare": "cd .. && husky web/.husky"
+    "format:check": "prettier . --check"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
@@ -27,8 +26,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "^10.2.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
+    "lefthook": "^2.3.2",
     "orval": "^8.52.0",
     "prettier": "3.10.2",
     "typescript": "^5"

@@ -7,10 +7,11 @@ Accepted
 Only Claude Code formatted web files, through an edit hook in `.claude/settings.json`. People and other agents could commit unformatted code, and CI (ADR 8) did not check formatting of either the web app or the API.
 
 ## Decision
-- A Husky `pre-commit` hook (`web/.husky/pre-commit`) runs lint-staged from the repo root, so it finds one config per folder:
-  - `web/.lintstagedrc.mjs`: Prettier and ESLint on staged web files.
-  - `api/.lintstagedrc.mjs`: `dotnet format whitespace` on staged C# files. It turns lint-staged's absolute paths into relative ones, because `--include` only takes relative paths. Full `dotnet format` loads the solution and takes about 25 seconds, too slow for a hook.
-  Only staged files are checked, so the hook stays fast. `npm install` installs the hook through the `prepare` script; Git's root is the repo root, so it runs `cd .. && husky web/.husky`.
+- [Lefthook](https://lefthook.dev) runs a `pre-commit` hook configured in `lefthook.yml` at the repo root, with one job per folder:
+  - `web/`: Prettier and ESLint on staged web files.
+  - `api/`: `dotnet format whitespace` on staged C# files. Full `dotnet format` loads the solution and takes about 25 seconds, too slow for a hook.
+  Each job runs in its folder (`root`) on that folder's staged files only, with paths relative to it, and re-stages what it fixed (`stage_fixed`).
+- Lefthook rather than Husky + lint-staged: one config for both the web app and the API, and the API's hook does not depend on JS config files in `web/`. Lefthook is installed as an npm dev dependency of `web/`, whose `npm install` installs the Git hooks; the hook finds the binary in `web/node_modules` because `web/` is a configured `root`.
 - `eslint-config-prettier` is the last item in `web/eslint.config.mjs`: ESLint checks logic, Prettier owns style.
 - CI runs `just web-format-check` (`prettier . --check`) and `just api-format-check` (`dotnet format --verify-no-changes`: whitespace, code style and analyzer fixes), because a hook can be skipped with `--no-verify`.
 - `.vscode/settings.json` formats on save with Prettier.
