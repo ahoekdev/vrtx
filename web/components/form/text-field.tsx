@@ -1,5 +1,6 @@
 import { Field } from "@/components/ui/field";
 import { useFieldContext } from "@/lib/form-context";
+import { errorText } from "@/lib/form-errors";
 
 interface TextFieldProps extends Omit<
   Field.Control.Props,
@@ -33,14 +34,7 @@ export default function TextField({ label, ...props }: TextFieldProps) {
           if (field.state.meta.isDirty) field.handleBlur();
         }}
       />
-      <Field.Error match={showErrors}>
-        {/* Zod reports issues ({ message }); server errors are strings. */}
-        {errors
-          .map((e) =>
-            typeof e === "string" ? e : (e as { message: string }).message,
-          )
-          .join(" ")}
-      </Field.Error>
+      <Field.Error match={showErrors}>{errorText(errors)}</Field.Error>
     </Field.Root>
   );
 }
