@@ -8,7 +8,8 @@ export default function SignupForm() {
   const postAuthRegister = usePostAuthRegister();
   const form = useAppForm({
     defaultValues: { email: "", password: "" },
-    // Every submit validates all fields, and still stops on errors. Otherwise one known error skips the rest.
+    // Validate every field on each submit. Without this, a submit while one field already has an error returns early,
+    // and the other fields' errors don't show. onSubmit still doesn't run while there are errors.
     canSubmitWhenInvalid: true,
     onSubmit: async ({ value, formApi }) => {
       try {
