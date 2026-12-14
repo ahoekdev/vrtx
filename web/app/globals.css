@@ -47,3 +47,12 @@ a {
     color-scheme: dark;
   }
 }
+
+nav {
+  display: flex;
+  gap: 1rem;
+}
+
+[aria-current="page"] {
+  font-weight: bold;
+}
