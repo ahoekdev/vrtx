@@ -27,6 +27,8 @@ export default function SignupForm() {
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        // TanStack clears a form-level error only on change, so a failed request's error would block the retry.
+        form.setErrorMap({ onSubmit: undefined });
         void form.handleSubmit();
       }}
     >
