@@ -1,6 +1,5 @@
 import { Field } from "@/components/ui/field";
-import { useFieldContext } from "@/lib/form";
-import { errorText } from "@/lib/form-errors";
+import { useFieldContext, useFieldErrors } from "@/lib/form/form";
 
 interface TextFieldProps extends Omit<
   Field.Control.Props,
@@ -11,30 +10,23 @@ interface TextFieldProps extends Omit<
 
 export default function TextField({ label, ...props }: TextFieldProps) {
   const field = useFieldContext<string>();
-  const { isBlurred, isValid, isDirty, isTouched, errors } = field.state.meta;
-  // Validated on every change, shown from the first blur or submit on: a fixed field clears while typing, so the
-  // click on the submit button doesn't land on a button that jumps as the error disappears.
-  const showErrors =
-    (isBlurred || field.form.state.submissionAttempts > 0) && !isValid;
+  const fieldErrors = useFieldErrors();
 
   return (
     <Field.Root
       name={field.name}
-      invalid={showErrors}
-      dirty={isDirty}
-      touched={isTouched}
+      invalid={fieldErrors.show}
+      dirty={field.state.meta.isDirty}
+      touched={field.state.meta.isTouched}
     >
       <Field.Label>{label}</Field.Label>
       <Field.Control
         {...props}
         value={field.state.value}
         onValueChange={field.handleChange}
-        onBlur={() => {
-          // Leaving a field without typing doesn't count: its errors wait until it is left after input.
-          if (field.state.meta.isDirty) field.handleBlur();
-        }}
+        onBlur={fieldErrors.onBlur}
       />
-      <Field.Error match={showErrors}>{errorText(errors)}</Field.Error>
+      <Field.Error match={fieldErrors.show}>{fieldErrors.text}</Field.Error>
     </Field.Root>
   );
 }

@@ -2,7 +2,8 @@
 
 import { usePostAuthRegister } from "@/lib/api/__generated__/auth/auth";
 import { PostAuthRegisterBody } from "@/lib/api/__generated__/auth/auth.zod";
-import { serverErrors, useAppForm } from "@/lib/form";
+import { useAppForm } from "@/lib/form/form";
+import { serverErrors } from "@/lib/form/form-errors";
 
 export default function SignupForm() {
   const postAuthRegister = usePostAuthRegister();
