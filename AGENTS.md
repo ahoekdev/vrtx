@@ -28,4 +28,5 @@ Run from the repo root; `just` lists every recipe.
 
 ## Workflow
 - Work comes from GitHub issues. Branch `<issue>-<slug>` off `develop` (the default branch), and open the PR against `develop`. Commit `type(scope): summary (#issue)`.
+- `main` and `develop` change only through PRs with a passing `ci` check; `develop` → `main` uses a merge commit, not squash (ADR 0014).
 - PR review: answer each question in its own thread. Change code only when the reviewer asks for it ("do it"); otherwise explain and offer.
