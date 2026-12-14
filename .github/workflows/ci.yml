@@ -27,6 +27,7 @@ jobs:
         working-directory: web
       - run: just web-typecheck
       - run: just web-lint
+      - run: just web-stylelint
       - run: just web-format-check
       # Needs Docker, which ubuntu-latest has, for the Postgres Testcontainer.
       - run: just api-test
