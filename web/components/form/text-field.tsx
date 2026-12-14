@@ -1,42 +1,35 @@
+import { useController } from "react-hook-form";
 import { Field } from "@/components/ui/field";
-import { useFieldContext } from "@/lib/form-context";
 
 interface TextFieldProps extends Omit<
   Field.Control.Props,
   "name" | "value" | "onValueChange" | "onBlur"
 > {
+  name: string;
   label: string;
 }
 
-export default function TextField({ label, ...props }: TextFieldProps) {
-  const field = useFieldContext<string>();
-  const { isBlurred, isValid, isDirty, isTouched, errors } = field.state.meta;
-  // Validated on every change, shown from the first blur or submit on: a fixed field clears while typing, so the
-  // click on the submit button doesn't land on a button that jumps as the error disappears.
-  const showErrors =
-    (isBlurred || field.form.state.submissionAttempts > 0) && !isValid;
+// A text input bound to the form in the surrounding <FormProvider>. The form's mode decides when errors exist.
+export default function TextField({ name, label, ...props }: TextFieldProps) {
+  const controller = useController({ name });
+  const fieldState = controller.fieldState;
 
   return (
     <Field.Root
-      name={field.name}
-      invalid={showErrors}
-      dirty={isDirty}
-      touched={isTouched}
+      name={name}
+      invalid={fieldState.invalid}
+      dirty={fieldState.isDirty}
+      touched={fieldState.isTouched}
     >
       <Field.Label>{label}</Field.Label>
       <Field.Control
         {...props}
-        value={field.state.value}
-        onValueChange={field.handleChange}
-        onBlur={field.handleBlur}
+        value={controller.field.value as string}
+        onValueChange={controller.field.onChange}
+        onBlur={controller.field.onBlur}
       />
-      <Field.Error match={showErrors}>
-        {/* Zod reports issues ({ message }); server errors are strings. */}
-        {errors
-          .map((e) =>
-            typeof e === "string" ? e : (e as { message: string }).message,
-          )
-          .join(" ")}
+      <Field.Error match={fieldState.invalid}>
+        {fieldState.error?.message}
       </Field.Error>
     </Field.Root>
   );

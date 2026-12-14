@@ -1,11 +1,8 @@
-import { useFormContext } from "@/lib/form-context";
+import { useFormState } from "react-hook-form";
 
-// The form-level part of an error set with setErrorMap({ onSubmit: { form, fields } }).
+// The form-level error that serverErrors sets as root.server.
 export default function FormError() {
-  const form = useFormContext();
-  return (
-    <form.Subscribe selector={(state) => state.errorMap.onSubmit}>
-      {(error) => typeof error === "string" && <p role="alert">{error}</p>}
-    </form.Subscribe>
-  );
+  const formState = useFormState();
+  const message = formState.errors.root?.server?.message;
+  return message && <p role="alert">{message}</p>;
 }
