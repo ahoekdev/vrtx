@@ -1,68 +1,64 @@
 "use client";
 
-import { useState } from "react";
-import {
-  usePostAuthRegister,
-  type PostAuthRegisterMutationError,
-} from "@/lib/api/__generated__/auth/auth";
-
-const empty = { email: "", password: "" };
+import { usePostAuthRegister } from "@/lib/api/__generated__/auth/auth";
+import { PostAuthRegisterBody } from "@/lib/api/__generated__/auth/auth.zod";
+import { useAppForm } from "@/lib/form/form";
+import { serverErrors } from "@/lib/form/form-errors";
 
 export default function SignupForm() {
-  const [fields, setFields] = useState(empty);
-  const postAuthRegister = usePostAuthRegister({
-    mutation: {
-      onSuccess: () => setFields(empty),
+  const postAuthRegister = usePostAuthRegister();
+  const form = useAppForm({
+    defaultValues: { email: "", password: "" },
+    // Validate every field on each submit. Without this, a submit while one field already has an error returns early,
+    // and the other fields' errors don't show. onSubmit still doesn't run while there are errors.
+    canSubmitWhenInvalid: true,
+    onSubmit: async ({ value, formApi }) => {
+      try {
+        await postAuthRegister.mutateAsync({ data: value });
+        formApi.reset();
+      } catch (error) {
+        formApi.setErrorMap({ onSubmit: serverErrors(error, value) });
+      }
     },
   });
 
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        postAuthRegister.mutate({ data: fields });
+        void form.handleSubmit();
       }}
     >
-      <label htmlFor="email">Email</label>
-      <input
-        id="email"
-        type="email"
-        required
-        autoComplete="email"
-        value={fields.email}
-        onChange={(e) => setFields({ ...fields, email: e.target.value })}
-      />
-      <label htmlFor="password">Password</label>
-      <input
-        id="password"
-        type="password"
-        required
-        minLength={12}
-        autoComplete="new-password"
-        value={fields.password}
-        onChange={(e) => setFields({ ...fields, password: e.target.value })}
-      />
-      <button type="submit" disabled={postAuthRegister.isPending}>
-        Sign up
-      </button>
+      <form.AppField
+        name="email"
+        validators={{ onChange: PostAuthRegisterBody.shape.email }}
+      >
+        {(field) => (
+          <field.TextField label="Email" type="email" autoComplete="email" />
+        )}
+      </form.AppField>
+      <form.AppField
+        name="password"
+        validators={{ onChange: PostAuthRegisterBody.shape.password }}
+      >
+        {(field) => (
+          <field.TextField
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+          />
+        )}
+      </form.AppField>
+      <form.AppForm>
+        <form.SubmitButton>Sign up</form.SubmitButton>
+        <form.FormError />
+      </form.AppForm>
       {postAuthRegister.isSuccess && (
         <p role="status">
           Check your inbox at {postAuthRegister.variables.data.email}
         </p>
       )}
-      {postAuthRegister.isError && (
-        <ul role="alert">
-          {errorMessages(postAuthRegister.error).map((m) => (
-            <li key={m}>{m}</li>
-          ))}
-        </ul>
-      )}
     </form>
   );
-}
-
-// Identity groups its messages by code: { PasswordTooShort: ["…"], DuplicateUserName: ["…"] }.
-function errorMessages(error: PostAuthRegisterMutationError): string[] {
-  const messages = Object.values(error.info?.errors ?? {}).flat();
-  return messages.length > 0 ? messages : ["Something went wrong."];
 }
