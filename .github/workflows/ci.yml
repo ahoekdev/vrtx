@@ -10,24 +10,44 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+        with:
+          fetch-depth: 2 # the merge commit and its parents, for the changes step
+      # ci is a required check (ADR 0014), so the job always runs and skips only the checks a change cannot affect.
+      - id: changes
+        run: |
+          files=$(git diff --name-only HEAD^1 HEAD)
+          changed() { grep -qE "$1" <<<"$files" && echo true || echo false; }
+          echo "api=$(changed '^(api/|web/openapi\.json$|justfile$|\.github/workflows/ci\.yml$)')" >> "$GITHUB_OUTPUT"
+          echo "web=$(changed '^(api/|web/|justfile$|\.github/workflows/ci\.yml$)')" >> "$GITHUB_OUTPUT"
+      - if: steps.changes.outputs.api == 'true'
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - uses: actions/setup-node@v7
+      - if: steps.changes.outputs.web == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version-file: web/.nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - uses: extractions/setup-just@v4
+      - if: steps.changes.outputs.api == 'true' || steps.changes.outputs.web == 'true'
+        uses: extractions/setup-just@v4
 
-      - run: just api-spec-check
-      - run: just api-format-check
+      - if: steps.changes.outputs.api == 'true'
+        run: just api-spec-check
+      - if: steps.changes.outputs.api == 'true'
+        run: just api-format-check
       # npm ci also generates the API client (postinstall).
-      - run: npm ci
+      - if: steps.changes.outputs.web == 'true'
+        run: npm ci
         working-directory: web
-      - run: just web-typecheck
-      - run: just web-lint
-      - run: just web-stylelint
-      - run: just web-format-check
+      - if: steps.changes.outputs.web == 'true'
+        run: just web-typecheck
+      - if: steps.changes.outputs.web == 'true'
+        run: just web-lint
+      - if: steps.changes.outputs.web == 'true'
+        run: just web-stylelint
+      - if: steps.changes.outputs.web == 'true'
+        run: just web-format-check
       # Needs Docker, which ubuntu-latest has, for the Postgres Testcontainer.
-      - run: just api-test
+      - if: steps.changes.outputs.api == 'true'
+        run: just api-test
