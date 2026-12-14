@@ -1,64 +1,69 @@
 "use client";
 
-import { usePostAuthRegister } from "@/lib/api/__generated__/auth/auth";
+import { useState } from "react";
+import TextField from "@/components/form/text-field";
+import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
+import type { RegisterRequest } from "@/lib/api/__generated__/api.schemas";
+import {
+  usePostAuthRegister,
+  type PostAuthRegisterMutationError,
+} from "@/lib/api/__generated__/auth/auth";
 import { PostAuthRegisterBody } from "@/lib/api/__generated__/auth/auth.zod";
-import { useAppForm } from "@/lib/form/form";
-import { serverErrors } from "@/lib/form/form-errors";
 
 export default function SignupForm() {
   const postAuthRegister = usePostAuthRegister();
-  const form = useAppForm({
-    defaultValues: { email: "", password: "" },
-    // Validate every field on each submit. Without this, a submit while one field already has an error returns early,
-    // and the other fields' errors don't show. onSubmit still doesn't run while there are errors.
-    canSubmitWhenInvalid: true,
-    onSubmit: async ({ value, formApi }) => {
-      try {
-        await postAuthRegister.mutateAsync({ data: value });
-        formApi.reset();
-      } catch (error) {
-        formApi.setErrorMap({ onSubmit: serverErrors(error, value) });
-      }
-    },
-  });
+  // The API keys errors by field (ADR 0014), the shape <Form errors> takes.
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>();
+  const [formError, setFormError] = useState<string>();
+  // A new key remounts the form, which empties its fields after a signup.
+  const [formKey, setFormKey] = useState(0);
 
   return (
-    <form
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        void form.handleSubmit();
-      }}
-    >
-      <form.AppField
-        name="email"
-        validators={{ onChange: PostAuthRegisterBody.shape.email }}
+    <>
+      <Form<RegisterRequest>
+        key={formKey}
+        errors={fieldErrors}
+        onFormSubmit={async (values) => {
+          setFormError(undefined);
+          try {
+            await postAuthRegister.mutateAsync({ data: values });
+            setFieldErrors(undefined);
+            setFormKey((key) => key + 1);
+          } catch (error) {
+            const errors = (error as PostAuthRegisterMutationError).info
+              ?.errors;
+            // shortcut: errors for a name that isn't a field are dropped; show them at form level if an endpoint sends any.
+            if (errors && Object.keys(errors).length > 0)
+              setFieldErrors(errors);
+            else setFormError("Something went wrong.");
+          }
+        }}
       >
-        {(field) => (
-          <field.TextField label="Email" type="email" autoComplete="email" />
-        )}
-      </form.AppField>
-      <form.AppField
-        name="password"
-        validators={{ onChange: PostAuthRegisterBody.shape.password }}
-      >
-        {(field) => (
-          <field.TextField
-            label="Password"
-            type="password"
-            autoComplete="new-password"
-          />
-        )}
-      </form.AppField>
-      <form.AppForm>
-        <form.SubmitButton>Sign up</form.SubmitButton>
-        <form.FormError />
-      </form.AppForm>
+        <TextField
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          schema={PostAuthRegisterBody.shape.email}
+        />
+        <TextField
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          schema={PostAuthRegisterBody.shape.password}
+        />
+        <Button type="submit" disabled={postAuthRegister.isPending}>
+          Sign up
+        </Button>
+        {formError && <p role="alert">{formError}</p>}
+      </Form>
       {postAuthRegister.isSuccess && (
         <p role="status">
           Check your inbox at {postAuthRegister.variables.data.email}
         </p>
       )}
-    </form>
+    </>
   );
 }

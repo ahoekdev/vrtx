@@ -1,32 +1,30 @@
+import type { ZodType } from "zod";
 import { Field } from "@/components/ui/field";
-import { useFieldContext, useFieldErrors } from "@/lib/form/form";
 
-interface TextFieldProps extends Omit<
-  Field.Control.Props,
-  "name" | "value" | "onValueChange" | "onBlur"
-> {
+interface TextFieldProps extends Omit<Field.Control.Props, "name"> {
+  name: string;
   label: string;
+  schema: ZodType;
 }
 
-export default function TextField({ label, ...props }: TextFieldProps) {
-  const field = useFieldContext<string>();
-  const fieldErrors = useFieldErrors();
-
+// A text input in a Base UI <Form>, validated with a Zod schema. The form decides when validation runs.
+export default function TextField({
+  name,
+  label,
+  schema,
+  ...props
+}: TextFieldProps) {
   return (
     <Field.Root
-      name={field.name}
-      invalid={fieldErrors.show}
-      dirty={field.state.meta.isDirty}
-      touched={field.state.meta.isTouched}
+      name={name}
+      validate={(value) =>
+        schema.safeParse(value).error?.issues.map((issue) => issue.message) ??
+        null
+      }
     >
       <Field.Label>{label}</Field.Label>
-      <Field.Control
-        {...props}
-        value={field.state.value}
-        onValueChange={field.handleChange}
-        onBlur={fieldErrors.onBlur}
-      />
-      <Field.Error match={fieldErrors.show}>{fieldErrors.text}</Field.Error>
+      <Field.Control {...props} />
+      <Field.Error />
     </Field.Root>
   );
 }
