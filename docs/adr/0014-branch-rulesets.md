@@ -1,4 +1,4 @@
-# 14. Branch rulesets on main and develop
+# 14. Branch rulesets on main, develop and feature branches
 
 ## Status
 Accepted
@@ -8,7 +8,7 @@ ADR 8 says `main` is protected from direct pushes, but nothing enforced it: GitH
 
 ## Decision
 - **The repository is public**, so GitHub rulesets are available.
-- **Two rulesets, "Protect main" and "Protect develop"** (Settings → Rules → Rulesets), each on its own branch. Both:
+- **Two rulesets, "Protect main" and "Protect develop"** (Settings → Rules → Rulesets). "Protect main" targets `main`; "Protect develop" targets `develop` and `feature/**/*` (which matches `feature/x` and `feature/x/y`), so feature branches get the same rules as `develop`. Both:
   - require a pull request for every change, so nobody pushes directly;
   - require the `ci` check (ADR 8), accepted only from GitHub Actions;
   - block force pushes and deleting the branch;
@@ -23,3 +23,5 @@ ADR 8 says `main` is protected from direct pushes, but nothing enforced it: GitH
 - A hotfix goes into `develop` first, then `develop` into `main`.
 - With 0 approvals, a pull request in a stack can merge every pull request below it without review (see GitHub's stacked pull requests). Raise the approval count once there is a second reviewer.
 - An emergency fix that cannot wait for `ci` needs a ruleset edited or disabled first.
+- A `feature/...` branch only changes through a pull request: work for it goes on its own branch with a pull request into the feature branch. Issue branches (`<issue>-<slug>`, AGENTS.md) match no ruleset and stay unprotected.
+- A `feature/...` branch cannot be deleted, not even after it merges, so GitHub's "delete branch" fails on it. Removing one means editing the ruleset first.
