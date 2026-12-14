@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -85,8 +86,21 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var res = await Register(client, password: "eleven char");
 
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
-        Assert.Contains("PasswordTooShort", await res.Content.ReadAsStringAsync());
+        Assert.Contains("password", (await res.Content.ReadFromJsonAsync<HttpValidationProblemDetails>())!.Errors.Keys);
         Assert.Empty(sender.Sent);
+    }
+
+    [Fact]
+    public async Task TakenEmail_IsReportedOnEmail()
+    {
+        var (client, _) = await ClientAsync();
+        await Register(client);
+        var res = await Register(client);
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        var errors = (await res.Content.ReadFromJsonAsync<HttpValidationProblemDetails>())!.Errors;
+        Assert.Equal(["email"], errors.Keys);
+        Assert.Contains("already taken", Assert.Single(errors["email"]));
     }
 
     [Fact]

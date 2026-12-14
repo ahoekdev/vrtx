@@ -621,9 +621,11 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "format": "email"
           },
           "password": {
+            "minLength": 12,
             "type": "string"
           }
         }

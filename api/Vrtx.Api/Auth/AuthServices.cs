@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.OpenApi;
 
 namespace Vrtx.Api.Auth;
 
@@ -18,6 +19,7 @@ public static class AuthServices
                 o.SignIn.RequireConfirmedEmail = true;
             })
             .AddEntityFrameworkStores<AppDb>();
+        services.ConfigureAll<OpenApiOptions>(o => o.AddSchemaTransformer<RegisterRequestSchemaTransformer>());
         return services;
     }
 }

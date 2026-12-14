@@ -17,7 +17,15 @@ const eslintConfig = defineConfig([
           message:
             "Don't destructure a hook's result: name it after the hook without `use` and use dot notation.",
         },
+        {
+          selector:
+            ":function > :matches(ObjectPattern, Identifier) > TSTypeAnnotation > TSTypeLiteral",
+          message:
+            "Describe props and parameters in an interface above the function, not inline.",
+        },
       ],
+      // An interface for object shapes; a type only where it must be (unions, mapped types, aliases).
+      "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
     },
   },
   // Last: turns off style rules that would fight Prettier.
