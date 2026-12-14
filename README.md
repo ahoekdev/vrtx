@@ -36,6 +36,7 @@ Open http://localhost:3000. Email the app sends lands in Mailpit at http://local
 | `just api-test` | Runs the API tests (needs Docker) |
 | `just web` | Runs the web app on http://localhost:3000 |
 | `just web-lint` | Lints the web app |
+| `just web-stylelint` | Lints the web app's CSS with stylelint |
 | `just web-format-check` | Fails if a web file is not formatted with Prettier (a pre-commit hook formats staged files) |
 | `just web-typecheck` | Type-checks the web app against the generated API client |
 | `just web-generate` | Regenerates the web API client from `web/openapi.json` |
