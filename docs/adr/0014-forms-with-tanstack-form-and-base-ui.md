@@ -8,7 +8,8 @@ The signup form kept its input in `useState` and relied on the browser's own che
 
 ## Decision
 - **TanStack Form** (`@tanstack/react-form`) owns field state, validation and submit. Submit goes through the generated mutation hook (`mutateAsync`, ADR 9).
-- **Base UI** (`@base-ui/react`) supplies the unstyled parts. TanStack's `form.Field` is wired into `Field.Root` (`invalid`, `dirty`, `touched`), `Field.Control` (`value`, `onValueChange`, `onBlur`) and `Field.Error`, as Base UI's forms handbook shows. Base UI's own `Form` is not used.
+- **Forms are composed** with TanStack's form composition: `useAppForm` (`web/lib/form.ts`, built with `createFormHook`) registers the shared form parts, and a form renders `form.AppField` with `field.TextField`, and `form.AppForm` with `form.SubmitButton` and `form.FormError`. The parts live in **`web/components/form/`** and read their field or form from context (`web/lib/form-context.ts`), so a form declares names, labels, validators and submit only.
+- **Base UI** (`@base-ui/react`) supplies the unstyled parts. `TextField` wires the TanStack field into `Field.Root` (`invalid`, `dirty`, `touched`), `Field.Control` (`value`, `onValueChange`, `onBlur`) and `Field.Error`, as Base UI's forms handbook shows. Base UI's own `Form` is not used.
 - **`web/components/ui/`** holds one file per Base UI part, and only parts a form uses. Each re-exports the part until it gets styling, then becomes a thin wrapper, so styling lives in one place. Forms import from `@/components/ui/…`, never from `@base-ui/react` directly. **`web/components/`** holds the app's own shared components (`nav-link.tsx`).
 - **Validation rules come from the API**: each field validates with its property of the Orval-generated Zod schema (`PostAuthRegisterBody.shape.email`, ADR 7). Zod's default messages are used.
 - **When errors show:** fields validate on every change, and a field shows its errors from its first blur or the first submit on. A fixed field clears while typing, so the click on the submit button doesn't land on a button that jumps as the error disappears. `canSubmitWhenInvalid: true` makes every submit validate all fields; TanStack still stops on errors.
@@ -18,4 +19,4 @@ The signup form kept its input in `useState` and relied on the browser's own che
 ## Consequences
 - A rule changes in the API only; the web picks it up from the rebuilt spec.
 - Each new form maps its endpoint's error codes to its fields.
-- Field markup repeats per field. Extract a shared text field into `components/ui` once a few forms show the same shape.
+- A new kind of input (checkbox, select) gets its own part in `web/components/form/`, registered in `useAppForm`.

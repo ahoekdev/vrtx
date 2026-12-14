@@ -1,17 +1,15 @@
 "use client";
 
-import { useForm, type AnyFieldApi } from "@tanstack/react-form";
 import {
   usePostAuthRegister,
   type PostAuthRegisterMutationError,
 } from "@/lib/api/__generated__/auth/auth";
 import { PostAuthRegisterBody } from "@/lib/api/__generated__/auth/auth.zod";
-import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { useAppForm } from "@/lib/form";
 
 export default function SignupForm() {
   const postAuthRegister = usePostAuthRegister();
-  const form = useForm({
+  const form = useAppForm({
     defaultValues: { email: "", password: "" },
     // Every submit validates all fields, and still stops on errors. Otherwise one known error skips the rest.
     canSubmitWhenInvalid: true,
@@ -35,86 +33,36 @@ export default function SignupForm() {
         void form.handleSubmit();
       }}
     >
-      <form.Field
+      <form.AppField
         name="email"
         validators={{ onChange: PostAuthRegisterBody.shape.email }}
       >
         {(field) => (
-          <Field.Root
-            name={field.name}
-            invalid={showErrors(field)}
-            dirty={field.state.meta.isDirty}
-            touched={field.state.meta.isTouched}
-          >
-            <Field.Label>Email</Field.Label>
-            <Field.Control
-              type="email"
-              autoComplete="email"
-              value={field.state.value}
-              onValueChange={field.handleChange}
-              onBlur={field.handleBlur}
-            />
-            <Field.Error match={showErrors(field)}>
-              {messages(field.state.meta.errors).join(" ")}
-            </Field.Error>
-          </Field.Root>
+          <field.TextField label="Email" type="email" autoComplete="email" />
         )}
-      </form.Field>
-      <form.Field
+      </form.AppField>
+      <form.AppField
         name="password"
         validators={{ onChange: PostAuthRegisterBody.shape.password }}
       >
         {(field) => (
-          <Field.Root
-            name={field.name}
-            invalid={showErrors(field)}
-            dirty={field.state.meta.isDirty}
-            touched={field.state.meta.isTouched}
-          >
-            <Field.Label>Password</Field.Label>
-            <Field.Control
-              type="password"
-              autoComplete="new-password"
-              value={field.state.value}
-              onValueChange={field.handleChange}
-              onBlur={field.handleBlur}
-            />
-            <Field.Error match={showErrors(field)}>
-              {messages(field.state.meta.errors).join(" ")}
-            </Field.Error>
-          </Field.Root>
+          <field.TextField
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+          />
         )}
-      </form.Field>
-      <form.Subscribe selector={(state) => state.isSubmitting}>
-        {(isSubmitting) => (
-          <Button type="submit" disabled={isSubmitting}>
-            Sign up
-          </Button>
-        )}
-      </form.Subscribe>
-      <form.Subscribe selector={(state) => state.errorMap.onSubmit}>
-        {(error) => typeof error === "string" && <p role="alert">{error}</p>}
-      </form.Subscribe>
+      </form.AppField>
+      <form.AppForm>
+        <form.SubmitButton>Sign up</form.SubmitButton>
+        <form.FormError />
+      </form.AppForm>
       {postAuthRegister.isSuccess && (
         <p role="status">
           Check your inbox at {postAuthRegister.variables.data.email}
         </p>
       )}
     </form>
-  );
-}
-
-// Validated on every change, shown from the first blur or submit on: a fixed field clears while typing, so the
-// click on Sign up doesn't land on a button that jumps as the error disappears.
-function showErrors(field: AnyFieldApi) {
-  const { isBlurred, isValid } = field.state.meta;
-  return (isBlurred || field.form.state.submissionAttempts > 0) && !isValid;
-}
-
-// Zod reports issues ({ message }); server errors are strings.
-function messages(errors: unknown[]): string[] {
-  return errors.map((e) =>
-    typeof e === "string" ? e : (e as { message: string }).message,
   );
 }
 
