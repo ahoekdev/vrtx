@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Vrtx.Api.Email;
 
-// Checked when the API starts (ValidateOnStart in Program.cs, ADR 0012): a missing setting stops startup instead of failing the first email.
+// Checked when the API starts (ValidateOnStart in AddEmail, ADR 0012): a missing setting stops startup instead of failing the first email.
 public class EmailOptions
 {
     [Required] public string From { get; set; } = "";
