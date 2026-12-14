@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useFormContext } from "@/lib/form-context";
+import { useFormContext } from "@/lib/form";
 
 interface SubmitButtonProps {
   children: React.ReactNode;
