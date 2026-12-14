@@ -25,7 +25,7 @@ public class ResendEmailSenderTests
 
     private static ResendEmailSender Sender(FakeHandler handler)
     {
-        // Registered as in Program.cs, with the fake handler instead of the network.
+        // Registered as in AddEmail (Email/EmailServices.cs), with the fake handler instead of the network.
         var services = new ServiceCollection();
         services.AddResend(o => o.ApiToken = "re_test").ConfigurePrimaryHttpMessageHandler(() => handler);
         var resend = services.BuildServiceProvider().CreateScope().ServiceProvider.GetRequiredService<IResend>();

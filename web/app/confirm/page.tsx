@@ -17,12 +17,22 @@ export default function ConfirmPage({ searchParams }: PageProps<"/confirm">) {
 async function Result({
   searchParams,
 }: Pick<PageProps<"/confirm">, "searchParams">) {
-  const { userId, code } = await searchParams;
+  const { userId, code, changedEmail } = await searchParams;
   // Only the URL comes from the generated client: Identity answers 200 with plain text, which its JSON parsing would reject.
   const confirmed =
     typeof userId === "string" &&
     typeof code === "string" &&
-    (await fetch(getMapIdentityApiAuthConfirmEmailUrl({ userId, code }))).ok;
+    (
+      await fetch(
+        getMapIdentityApiAuthConfirmEmailUrl({
+          userId,
+          code,
+          // Set when the link confirms an address change (POST /auth/manage/info).
+          changedEmail:
+            typeof changedEmail === "string" ? changedEmail : undefined,
+        }),
+      )
+    ).ok;
 
   return confirmed ? (
     <p role="status">Your email address is confirmed.</p>
