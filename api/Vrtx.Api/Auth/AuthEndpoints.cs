@@ -26,19 +26,15 @@ public static class AuthEndpoints
                 .ToDictionary(field => field.Key, field => field.SelectMany(messages => messages).ToArray()))
             : result;
 
-    // Identity names each error code after the IdentityErrorDescriber method that creates it.
+    // Identity names each error code after the IdentityErrorDescriber method that creates it. Only length is a password
+    // rule (AuthServices, ADR 0013); a composition rule turned back on would show its code as a form-level error.
     private static string FieldOf(string code) => code switch
     {
         nameof(IdentityErrorDescriber.DuplicateUserName)
             or nameof(IdentityErrorDescriber.DuplicateEmail)
             or nameof(IdentityErrorDescriber.InvalidUserName)
             or nameof(IdentityErrorDescriber.InvalidEmail) => "email",
-        nameof(IdentityErrorDescriber.PasswordTooShort)
-            or nameof(IdentityErrorDescriber.PasswordRequiresDigit)
-            or nameof(IdentityErrorDescriber.PasswordRequiresLower)
-            or nameof(IdentityErrorDescriber.PasswordRequiresUpper)
-            or nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric)
-            or nameof(IdentityErrorDescriber.PasswordRequiresUniqueChars) => "password",
+        nameof(IdentityErrorDescriber.PasswordTooShort) => "password",
         _ => code,
     };
 }
