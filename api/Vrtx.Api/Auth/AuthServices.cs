@@ -1,4 +1,8 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
 
 namespace Vrtx.Api.Auth;
 
@@ -18,6 +22,18 @@ public static class AuthServices
                 o.SignIn.RequireConfirmedEmail = true;
             })
             .AddEntityFrameworkStores<AppDb>();
+        // Identity's RegisterRequest carries no validation attributes, so the spec gets its rules here, for the web app's
+        // generated Zod schema (ADR 0007).
+        services.ConfigureAll<OpenApiOptions>(o => o.AddSchemaTransformer((schema, context, _) =>
+        {
+            if (context.JsonTypeInfo.Type == typeof(RegisterRequest) && schema.Properties is { } properties)
+            {
+                var password = context.ApplicationServices.GetRequiredService<IOptions<IdentityOptions>>().Value.Password;
+                ((OpenApiSchema)properties["email"]).Format = "email";
+                ((OpenApiSchema)properties["password"]).MinLength = password.RequiredLength;
+            }
+            return Task.CompletedTask;
+        }));
         return services;
     }
 }
