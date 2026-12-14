@@ -5,6 +5,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Vrtx.Api.Auth;
 
 // Identity names its tables explicitly ("AspNetRoles", ...), which the snake_case convention leaves alone; name them here (ADR 0013).
+// The user's id also follows ADR 0002.
+public class UserConfiguration : IEntityTypeConfiguration<IdentityUser<Guid>>
+{
+    public void Configure(EntityTypeBuilder<IdentityUser<Guid>> e)
+    {
+        e.ToTable("asp_net_users");
+        e.Property(x => x.Id).HasDefaultValueSql("uuidv7()");
+    }
+}
+
 public class RoleConfiguration : IEntityTypeConfiguration<IdentityRole<Guid>>
 {
     public void Configure(EntityTypeBuilder<IdentityRole<Guid>> e) => e.ToTable("asp_net_roles");
