@@ -8,7 +8,7 @@ import {
 
 const empty = { email: "", password: "" };
 
-export default function RegisterForm() {
+export default function SignupForm() {
   const [fields, setFields] = useState(empty);
   const postAuthRegister = usePostAuthRegister({
     mutation: {
@@ -43,7 +43,7 @@ export default function RegisterForm() {
         onChange={(e) => setFields({ ...fields, password: e.target.value })}
       />
       <button type="submit" disabled={postAuthRegister.isPending}>
-        Register
+        Sign up
       </button>
       {postAuthRegister.isSuccess && (
         <p role="status">

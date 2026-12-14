@@ -4,12 +4,10 @@ import { getQueryClient } from "@/lib/api/get-query-client";
 import { getGetLodgesInfiniteQueryOptions } from "@/lib/api/__generated__/lodges/lodges";
 import { lodgesPaging } from "@/lib/api/lodges";
 import LodgeList from "./lodge-list";
-import RegisterForm from "./register-form";
 
 export default function Home() {
   return (
     <main>
-      <RegisterForm />
       <h1>Lodges</h1>
       <Suspense fallback={<p>Loading lodges…</p>}>
         <Lodges />
