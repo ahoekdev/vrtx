@@ -5,7 +5,8 @@ import TextField from "@/components/form/text-field";
 import type { HttpValidationProblemDetails } from "@/lib/api/__generated__/api.schemas";
 import { fieldContext, formContext } from "./form-context";
 
-// Every form uses this instead of useForm, so its fields render as <field.TextField /> (ADR 0014).
+// Use instead of TanStack's useForm: the same hook, plus the shared parts in components/form
+// (field.TextField, form.SubmitButton, form.FormError) (ADR 0014).
 export const { useAppForm } = createFormHook({
   fieldComponents: { TextField },
   formComponents: { SubmitButton, FormError },
