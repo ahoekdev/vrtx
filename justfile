@@ -2,7 +2,7 @@
 default:
     @just --list
 
-# Start everything in the compose file (Postgres)
+# Start everything in the compose file (Postgres, Mailpit)
 services:
     docker compose up -d
 
@@ -29,6 +29,20 @@ web:
 web-lint:
     npm run lint
 
+# Lint the web app's CSS (CSS Modules) with stylelint
+[working-directory: 'web']
+web-stylelint:
+    npm run lint:css
+
+# Fail if a model change has no migration (dotnet-ef is a local tool in api/)
+[working-directory: 'api']
+api-migrations-check:
+    dotnet ef migrations has-pending-model-changes --project Vrtx.Api
+
+# Fail if any C# file is not formatted (whitespace, code style and analyzer fixes)
+api-format-check:
+    dotnet format api/Vrtx.slnx --verify-no-changes
+
 # Fail if web/openapi.json is out of date with the API (the Debug build rewrites it)
 api-spec-check:
     dotnet build api/Vrtx.Api
@@ -38,6 +52,11 @@ api-spec-check:
 [working-directory: 'web']
 web-format:
     npm run format
+
+# Fail if any web file is not formatted with Prettier
+[working-directory: 'web']
+web-format-check:
+    npm run format:check
 
 # Regenerate the web API client from web/openapi.json (npm install also does this)
 [working-directory: 'web']
@@ -51,7 +70,8 @@ web-typecheck:
 
 # Install web and API dependencies; creates web/.env.local if it is missing
 setup:
+    npm ci
     cd web && npm ci
     [ -f web/.env.local ] || cp web/.env.example web/.env.local
     dotnet restore api
-    dotnet tool restore
+    cd api && dotnet tool restore

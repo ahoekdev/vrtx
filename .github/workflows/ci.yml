@@ -1,9 +1,9 @@
-# Checks pull requests into main and develop (ADR 0008). main is protected, so there is no push trigger.
+# Checks pull requests into main, develop and feature branches (ADR 0008). main is protected, so there is no push trigger.
 name: CI
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, "feature/**"]
 
 jobs:
   ci:
@@ -21,10 +21,13 @@ jobs:
       - uses: extractions/setup-just@v4
 
       - run: just api-spec-check
+      - run: just api-format-check
       # npm ci also generates the API client (postinstall).
       - run: npm ci
         working-directory: web
       - run: just web-typecheck
       - run: just web-lint
+      - run: just web-stylelint
+      - run: just web-format-check
       # Needs Docker, which ubuntu-latest has, for the Postgres Testcontainer.
       - run: just api-test
