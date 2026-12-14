@@ -1,11 +1,8 @@
 "use client";
 
-import {
-  usePostAuthRegister,
-  type PostAuthRegisterMutationError,
-} from "@/lib/api/__generated__/auth/auth";
+import { usePostAuthRegister } from "@/lib/api/__generated__/auth/auth";
 import { PostAuthRegisterBody } from "@/lib/api/__generated__/auth/auth.zod";
-import { useAppForm } from "@/lib/form";
+import { problemErrors, useAppForm } from "@/lib/form";
 
 export default function SignupForm() {
   const postAuthRegister = usePostAuthRegister();
@@ -18,9 +15,7 @@ export default function SignupForm() {
         await postAuthRegister.mutateAsync({ data: value });
         formApi.reset();
       } catch (error) {
-        formApi.setErrorMap({
-          onSubmit: serverErrors(error as PostAuthRegisterMutationError),
-        });
+        formApi.setErrorMap({ onSubmit: problemErrors(error, value) });
       }
     },
   });
@@ -64,37 +59,4 @@ export default function SignupForm() {
       )}
     </form>
   );
-}
-
-// Identity groups its messages by code: { PasswordTooShort: ["…"], DuplicateUserName: ["…"] }.
-const emailCodes = [
-  "DuplicateUserName",
-  "DuplicateEmail",
-  "InvalidEmail",
-  "InvalidUserName",
-];
-
-function serverErrors(error: PostAuthRegisterMutationError) {
-  const fields: { email?: string; password?: string } = {};
-  const rest: string[] = [];
-  for (const [code, list] of Object.entries(error.info?.errors ?? {})) {
-    const field = code.startsWith("Password")
-      ? "password"
-      : emailCodes.includes(code)
-        ? "email"
-        : undefined;
-    if (field)
-      fields[field] = [fields[field], ...list].filter(Boolean).join(" ");
-    else rest.push(...list);
-  }
-  const hasFieldErrors = Object.keys(fields).length > 0;
-  return {
-    form:
-      rest.length > 0
-        ? rest.join(" ")
-        : hasFieldErrors
-          ? undefined
-          : "Something went wrong.",
-    fields,
-  };
 }
