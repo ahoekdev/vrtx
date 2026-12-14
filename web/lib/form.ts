@@ -13,23 +13,25 @@ export const { useAppForm } = createFormHook({
   formContext,
 });
 
-// A 400's errors (ASP.NET ValidationProblem, keyed by field) as a setErrorMap({ onSubmit }) value: errors on a field of
-// the form go onto that field, the rest onto the form. A failure without errors becomes a form-level error.
-export function problemErrors<TValues extends object>(
-  error: unknown, // whatever the mutation threw; a network failure has no info
+// What the generated client throws when a request fails. On a 400, info holds the API's ValidationProblem.
+interface RequestError {
+  info?: HttpValidationProblemDetails;
+}
+
+// Turns a failed request into a setErrorMap({ onSubmit }) value. The API keys errors by field (ADR 0014): errors for
+// one of the form's fields go onto that field, the others onto the form. No errors at all means the request itself failed.
+export function serverErrors<TValues extends object>(
+  error: unknown,
   values: TValues,
 ) {
+  const errors = Object.entries((error as RequestError).info?.errors ?? {});
+  if (errors.length === 0) return { form: "Something went wrong.", fields: {} };
+
   const fields: Partial<Record<keyof TValues, string>> = {};
-  const rest: string[] = [];
-  for (const [key, messages] of Object.entries(
-    (error as { info?: HttpValidationProblemDetails } | null)?.info?.errors ??
-      {},
-  )) {
+  const formMessages: string[] = [];
+  for (const [key, messages] of errors) {
     if (key in values) fields[key as keyof TValues] = messages.join(" ");
-    else rest.push(...messages);
+    else formMessages.push(...messages);
   }
-  const form =
-    rest.join(" ") ||
-    (Object.keys(fields).length > 0 ? undefined : "Something went wrong.");
-  return { form, fields };
+  return { form: formMessages.join(" ") || undefined, fields };
 }

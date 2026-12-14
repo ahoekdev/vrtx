@@ -2,7 +2,7 @@
 
 import { usePostAuthRegister } from "@/lib/api/__generated__/auth/auth";
 import { PostAuthRegisterBody } from "@/lib/api/__generated__/auth/auth.zod";
-import { problemErrors, useAppForm } from "@/lib/form";
+import { serverErrors, useAppForm } from "@/lib/form";
 
 export default function SignupForm() {
   const postAuthRegister = usePostAuthRegister();
@@ -16,7 +16,7 @@ export default function SignupForm() {
         await postAuthRegister.mutateAsync({ data: value });
         formApi.reset();
       } catch (error) {
-        formApi.setErrorMap({ onSubmit: problemErrors(error, value) });
+        formApi.setErrorMap({ onSubmit: serverErrors(error, value) });
       }
     },
   });
