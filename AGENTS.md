@@ -5,7 +5,7 @@ Lodge-listing app: an ASP.NET Core API (`api/`) on Postgres, deployed to Railway
 ## Commands
 Run from the repo root; `just` lists every recipe.
 - First time: `just setup`
-- Local services (Postgres): `just services`; stop with `just services-down`
+- Local services (Postgres, Mailpit): `just services`; stop with `just services-down`. Mail the API sends lands in Mailpit at http://localhost:8025 (ADR 0012)
 - Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer)
 - Run: `just api`, then `curl localhost:5080/health`; `just web` for the frontend on :3000
 - Lint web: `just web-lint`; type-check: `just web-typecheck`; format: `just web-format`. A pre-commit hook formats and lints staged web files and formats staged C# files (Lefthook, installed by `npm install` at the root); CI runs `just web-format-check` and `just api-format-check` (ADR 0011)
@@ -14,9 +14,11 @@ Run from the repo root; `just` lists every recipe.
 
 ## Code layout
 - One folder per feature (`api/Vrtx.Api/Lodges/`): the entity, its `IEntityTypeConfiguration<T>`, and its endpoints.
+- A feature registers its services in an `Add<Feature>()` extension in its folder (`builder.Services.AddAuth()`), so `Program.cs` stays a list.
 - Map a feature's endpoints in a group tagged with the feature name (`MapGroup("/lodges").WithTags("Lodges")`); the web client gets one file per tag (ADR 0007).
 - The namespace follows the folder (`Vrtx.Api.Lodges`).
 - `AppDb` applies all configurations with `ApplyConfigurationsFromAssembly`; do not map entities in `OnModelCreating`.
+- Web: don't destructure a hook's result. Name it after the hook without `use` and use dot notation (`const postAuthRegister = usePostAuthRegister(); postAuthRegister.mutate(…)`). ESLint enforces the no-destructuring part.
 
 ## Migrations
 - Applied on API startup (ADR 0005). Never edit a migration that has been pushed; add a new one.
@@ -25,5 +27,5 @@ Run from the repo root; `just` lists every recipe.
 - Connection string is `ConnectionStrings:Default` in Npgsql key-value format (`Host=...;Username=...`), not a `postgresql://` URI.
 
 ## Workflow
-- Work comes from GitHub issues. Branch `<issue>-<slug>`, commit `type(scope): summary (#issue)`.
+- Work comes from GitHub issues. Branch `<issue>-<slug>` off `develop` (the default branch), and open the PR against `develop`. Commit `type(scope): summary (#issue)`.
 - PR review: answer each question in its own thread. Change code only when the reviewer asks for it ("do it"); otherwise explain and offer.

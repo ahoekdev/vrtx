@@ -2,7 +2,7 @@
 default:
     @just --list
 
-# Start everything in the compose file (Postgres)
+# Start everything in the compose file (Postgres, Mailpit)
 services:
     docker compose up -d
 
