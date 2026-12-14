@@ -22,4 +22,15 @@ export default defineConfig({
       override,
     },
   },
+  // Zod schemas for the same operations, next to the client (`auth/auth.zod.ts`): request bodies carry the API's rules.
+  apiZod: {
+    input: "openapi.json",
+    output: {
+      target: "lib/api/__generated__/api.ts",
+      mode: "tags-split",
+      client: "zod",
+      fileExtension: ".zod.ts",
+      formatter: "prettier",
+    },
+  },
 });
