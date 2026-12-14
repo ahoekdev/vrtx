@@ -1,0 +1,21 @@
+# 14. Forms with TanStack Form and Base UI
+
+## Status
+Accepted
+
+## Context
+The signup form kept its input in `useState` and relied on the browser's own checks, which showed browser popups and kept server errors apart from the fields. Login and password reset follow, so the first form sets the pattern (#39).
+
+## Decision
+- **TanStack Form** (`@tanstack/react-form`) owns field state, validation and submit. Submit goes through the generated mutation hook (`mutateAsync`, ADR 9).
+- **Base UI** (`@base-ui/react`) supplies the unstyled parts. TanStack's `form.Field` is wired into `Field.Root` (`invalid`, `dirty`, `touched`), `Field.Control` (`value`, `onValueChange`, `onBlur`) and `Field.Error`, as Base UI's forms handbook shows. Base UI's own `Form` is not used.
+- **`web/components/ui/`** holds one file per Base UI part, and only parts a form uses. Each re-exports the part until it gets styling, then becomes a thin wrapper, so styling lives in one place. Forms import from `@/components/ui/…`, never from `@base-ui/react` directly. **`web/components/`** holds the app's own shared components (`nav-link.tsx`).
+- **Validation rules come from the API**: each field validates with its property of the Orval-generated Zod schema (`PostAuthRegisterBody.shape.email`, ADR 7). Zod's default messages are used.
+- **When errors show:** fields validate on every change, and a field shows its errors from its first blur or the first submit on. A fixed field clears while typing, so the click on the submit button doesn't land on a button that jumps as the error disappears. `canSubmitWhenInvalid: true` makes every submit validate all fields; TanStack still stops on errors.
+- **Server errors** go onto the fields with `formApi.setErrorMap({ onSubmit: { fields, form } })`. Identity groups its 400 messages by code; the form maps codes to fields (`Password*` → password; `DuplicateUserName`, `DuplicateEmail`, `InvalidEmail`, `InvalidUserName` → email). Other codes, and failures without a body, become a form-level error. Editing a field clears its server error.
+- The `<form>` has `noValidate`; inputs keep `type` and `autoComplete` for keyboards and password managers.
+
+## Consequences
+- A rule changes in the API only; the web picks it up from the rebuilt spec.
+- Each new form maps its endpoint's error codes to its fields.
+- Field markup repeats per field. Extract a shared text field into `components/ui` once a few forms show the same shape.
