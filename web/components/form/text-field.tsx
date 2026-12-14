@@ -28,7 +28,10 @@ export default function TextField({ label, ...props }: TextFieldProps) {
         {...props}
         value={field.state.value}
         onValueChange={field.handleChange}
-        onBlur={field.handleBlur}
+        onBlur={() => {
+          // Leaving a field without typing doesn't count: its errors wait until it is left after input.
+          if (field.state.meta.isDirty) field.handleBlur();
+        }}
       />
       <Field.Error match={showErrors}>
         {/* Zod reports issues ({ message }); server errors are strings. */}
