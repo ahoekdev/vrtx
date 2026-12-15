@@ -58,8 +58,9 @@ test("signing up with a registered email shows the error on the email field", as
   // The form resets after a successful signup; send the same address again.
   await signUp(page, email);
   // The error belongs to the field (its description), not to the form.
+  // Identity's own wording, pinned on purpose: a change in it should fail here.
   await expect(page.getByLabel("Email")).toHaveAccessibleDescription(
-    /already taken/,
+    `Username '${email}' is already taken.`,
   );
 });
 
