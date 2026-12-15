@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Vrtx.Api;
 using Vrtx.Api.Auth;
@@ -13,6 +14,9 @@ builder.Services.AddHealthChecks().AddDbContextCheck<AppDb>();
 builder.Services.AddAuth();
 // Skipped while generating the spec: Identity's built-in no-op sender stands in, and there are no email settings to check.
 if (!generatingOpenApi) builder.AddEmail();
+// Keys sign cookies and confirmation links; the container's filesystem loses them on every deploy (ADR 0015).
+// Skipped while generating the spec: there is no database to read them from.
+if (!generatingOpenApi) builder.Services.AddDataProtection().PersistKeysToDbContext<AppDb>();
 
 var app = builder.Build();
 
