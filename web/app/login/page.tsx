@@ -1,10 +1,17 @@
+import { Suspense } from "react";
+import LoggedOutOnly from "@/components/logged-out-only";
 import LoginForm from "./login-form";
 
 export default function LoginPage() {
   return (
     <main>
-      <h1>Log in</h1>
-      <LoginForm />
+      {/* No fallback: a logged-in user would see the page flash before the redirect. */}
+      <Suspense fallback={null}>
+        <LoggedOutOnly>
+          <h1>Log in</h1>
+          <LoginForm />
+        </LoggedOutOnly>
+      </Suspense>
     </main>
   );
 }
