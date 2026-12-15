@@ -10,9 +10,11 @@ namespace Vrtx.Api.Email;
 public class SmtpEmailSender(IOptions<SmtpOptions> smtpOptions, IOptions<EmailOptions> email, IOptions<WebOptions> web)
     : EmailSender(email, web)
 {
-    protected override async Task SendAsync(string to, string subject, string text)
+    protected override async Task SendAsync(string to, string subject, string text, string html)
     {
-        var message = new MimeMessage { Subject = subject, Body = new TextPart("plain") { Text = text } };
+        // Both parts as multipart/alternative: clients show the HTML, or the text if they don't render HTML.
+        var body = new BodyBuilder { TextBody = text, HtmlBody = html }.ToMessageBody();
+        var message = new MimeMessage { Subject = subject, Body = body };
         message.From.Add(MailboxAddress.Parse(From));
         message.To.Add(MailboxAddress.Parse(to));
 

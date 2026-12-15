@@ -18,11 +18,11 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     // Our real email texts, captured instead of delivered.
     private class CapturingEmailSender(IOptions<EmailOptions> email, IOptions<WebOptions> web) : EmailSender(email, web)
     {
-        public List<(string To, string Subject, string Text)> Sent { get; } = [];
+        public List<(string To, string Subject, string Text, string Html)> Sent { get; } = [];
 
-        protected override Task SendAsync(string to, string subject, string text)
+        protected override Task SendAsync(string to, string subject, string text, string html)
         {
-            Sent.Add((to, subject, text));
+            Sent.Add((to, subject, text, html));
             return Task.CompletedTask;
         }
     }
@@ -57,6 +57,9 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var mail = Assert.Single(sender.Sent);
         Assert.Equal("ann@example.com", mail.To);
         Assert.Matches(@"http://web\.test/confirm\?userId=[0-9a-f-]{36}&code=\S+", mail.Text);
+        // The HTML part links to the same page, HTML-encoded in the anchor.
+        var link = Regex.Match(mail.Text, @"http://web\.test/confirm\?\S+").Value;
+        Assert.Contains($"<a href=\"{WebUtility.HtmlEncode(link)}\">", mail.Html);
     }
 
     [Fact]

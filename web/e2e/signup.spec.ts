@@ -35,14 +35,9 @@ test("a new user confirms their email with the link from the mail", async ({
       return messageId;
     })
     .not.toBe("");
-  const message = await request.get(
-    `${mailpitUrl}/api/v1/message/${messageId}`,
-  );
-  const text: string = (await message.json()).Text;
-  const link = /http\S+\/confirm\?\S+/.exec(text)?.[0] ?? "";
-  expect(link).not.toBe("");
-
-  await page.goto(link);
+  // Open the mail as a mail client would and click its link, like a user.
+  await page.goto(`${mailpitUrl}/view/${messageId}.html`);
+  await page.getByRole("link", { name: "Confirm your email address" }).click();
   await expect(
     page.getByText("Your email address is confirmed."),
   ).toBeVisible();
