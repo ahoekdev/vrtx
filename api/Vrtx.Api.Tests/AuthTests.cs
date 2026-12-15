@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.Web;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
@@ -16,7 +17,8 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private const string Password = "correct horse battery";
 
     // Our real email texts, captured instead of delivered.
-    private class CapturingEmailSender(IOptions<EmailOptions> email, IOptions<WebOptions> web) : EmailSender(email, web)
+    private class CapturingEmailSender(HtmlRenderer renderer, IOptions<EmailOptions> email, IOptions<WebOptions> web)
+        : EmailSender(renderer, email, web)
     {
         public List<(string To, string Subject, string Html)> Sent { get; } = [];
 

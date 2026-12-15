@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
@@ -28,8 +30,9 @@ public class ResendEmailSenderTests
         // Registered as in AddEmail (Email/EmailServices.cs), with the fake handler instead of the network.
         var services = new ServiceCollection();
         services.AddResend(o => o.ApiToken = "re_test").ConfigurePrimaryHttpMessageHandler(() => handler);
-        var resend = services.BuildServiceProvider().CreateScope().ServiceProvider.GetRequiredService<IResend>();
-        return new ResendEmailSender(resend,
+        var provider = services.BuildServiceProvider();
+        var resend = provider.CreateScope().ServiceProvider.GetRequiredService<IResend>();
+        return new ResendEmailSender(new HtmlRenderer(provider, NullLoggerFactory.Instance), resend,
             Options.Create(new EmailOptions { From = "Vrtx <no-reply@vrtx-tours.com>" }),
             Options.Create(new WebOptions { BaseUrl = "https://web.test" }));
     }
