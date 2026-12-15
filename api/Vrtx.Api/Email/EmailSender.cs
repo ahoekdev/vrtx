@@ -4,13 +4,13 @@ using Microsoft.Extensions.Options;
 
 namespace Vrtx.Api.Email;
 
-// The emails Identity sends, as plain text and as HTML with links as anchors; subclasses only deliver them (ADR 0012).
+// The emails Identity sends, as HTML with links as anchors; subclasses only deliver them (ADR 0012).
 public abstract class EmailSender(IOptions<EmailOptions> email, IOptions<WebOptions> web) : IEmailSender<IdentityUser<Guid>>
 {
     protected string From => email.Value.From;
 
-    // The HTML part carries the same content; values in it are HTML-encoded.
-    protected abstract Task SendAsync(string to, string subject, string text, string html);
+    // Values in the HTML are HTML-encoded.
+    protected abstract Task SendAsync(string to, string subject, string html);
 
     public Task SendConfirmationLinkAsync(IdentityUser<Guid> user, string email, string confirmationLink)
     {
@@ -20,37 +20,21 @@ public abstract class EmailSender(IOptions<EmailOptions> email, IOptions<WebOpti
         var query = new Uri(WebUtility.HtmlDecode(confirmationLink)).Query;
         var link = $"{web.Value.BaseUrl.TrimEnd('/')}/confirm{query}";
         return SendAsync(email, "Confirm your email address", $"""
-            Please confirm your email address by visiting:
-            {link}
-
-            If you didn't create an account, you can ignore this email.
-            """, $"""
             <p>Please confirm your email address:</p>
             <p><a href="{WebUtility.HtmlEncode(link)}">Confirm your email address</a></p>
             <p>If you didn't create an account, you can ignore this email.</p>
             """);
     }
 
-    public Task SendPasswordResetCodeAsync(IdentityUser<Guid> user, string email, string resetCode)
-    {
-        var code = WebUtility.HtmlDecode(resetCode);
-        return SendAsync(email, "Reset your password", $"""
-            Your password reset code is:
-            {code}
-
-            If you didn't ask to reset your password, you can ignore this email.
-            """, $"""
+    public Task SendPasswordResetCodeAsync(IdentityUser<Guid> user, string email, string resetCode) =>
+        SendAsync(email, "Reset your password", $"""
             <p>Your password reset code is:</p>
-            <p><strong>{WebUtility.HtmlEncode(code)}</strong></p>
+            <p><strong>{WebUtility.HtmlEncode(WebUtility.HtmlDecode(resetCode))}</strong></p>
             <p>If you didn't ask to reset your password, you can ignore this email.</p>
             """);
-    }
 
     // MapIdentityApi sends reset codes, not links; this is here because the interface requires it.
-    public Task SendPasswordResetLinkAsync(IdentityUser<Guid> user, string email, string resetLink)
-    {
-        var link = WebUtility.HtmlDecode(resetLink);
-        return SendAsync(email, "Reset your password", $"Reset your password by visiting:\n{link}",
-            $"""<p><a href="{WebUtility.HtmlEncode(link)}">Reset your password</a></p>""");
-    }
+    public Task SendPasswordResetLinkAsync(IdentityUser<Guid> user, string email, string resetLink) =>
+        SendAsync(email, "Reset your password",
+            $"""<p><a href="{WebUtility.HtmlEncode(WebUtility.HtmlDecode(resetLink))}">Reset your password</a></p>""");
 }

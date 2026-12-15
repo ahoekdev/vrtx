@@ -7,6 +7,7 @@ namespace Vrtx.Api.Email;
 public class ResendEmailSender(IResend resend, IOptions<EmailOptions> email, IOptions<WebOptions> web)
     : EmailSender(email, web)
 {
-    protected override Task SendAsync(string to, string subject, string text, string html) =>
-        resend.EmailSendAsync(new EmailMessage { From = From, To = to, Subject = subject, TextBody = text, HtmlBody = html });
+    // No TextBody: Resend generates the plain-text version from the HTML.
+    protected override Task SendAsync(string to, string subject, string html) =>
+        resend.EmailSendAsync(new EmailMessage { From = From, To = to, Subject = subject, HtmlBody = html });
 }

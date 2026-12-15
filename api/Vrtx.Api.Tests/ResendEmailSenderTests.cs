@@ -35,7 +35,7 @@ public class ResendEmailSenderTests
     }
 
     [Fact]
-    public async Task Sends_TextAndHtmlEmail_ToResend()
+    public async Task Sends_HtmlEmail_ToResend()
     {
         var handler = new FakeHandler(HttpStatusCode.OK);
         await Sender(handler).SendConfirmationLinkAsync(new IdentityUser<Guid>(), "ann@example.com",
@@ -48,7 +48,8 @@ public class ResendEmailSenderTests
         Assert.Equal("Vrtx <no-reply@vrtx-tours.com>", body.GetProperty("from").GetString());
         Assert.Contains("ann@example.com", body.GetProperty("to").ToString());
         Assert.Equal("Confirm your email address", body.GetProperty("subject").GetString());
-        Assert.Contains("https://web.test/confirm?userId=1&code=abc", body.GetProperty("text").GetString());
+        // No text: Resend then generates the plain-text version from the HTML (an empty string would opt out).
+        Assert.False(body.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String);
         Assert.Contains("<a href=\"https://web.test/confirm?userId=1&amp;code=abc\">", body.GetProperty("html").GetString());
     }
 

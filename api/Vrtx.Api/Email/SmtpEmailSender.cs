@@ -10,11 +10,10 @@ namespace Vrtx.Api.Email;
 public class SmtpEmailSender(IOptions<SmtpOptions> smtpOptions, IOptions<EmailOptions> email, IOptions<WebOptions> web)
     : EmailSender(email, web)
 {
-    protected override async Task SendAsync(string to, string subject, string text, string html)
+    protected override async Task SendAsync(string to, string subject, string html)
     {
-        // Both parts as multipart/alternative: clients show the HTML, or the text if they don't render HTML.
-        var body = new BodyBuilder { TextBody = text, HtmlBody = html }.ToMessageBody();
-        var message = new MimeMessage { Subject = subject, Body = body };
+        // HTML only: unlike Resend, MailKit adds no plain-text version, so locally Mailpit shows the HTML alone.
+        var message = new MimeMessage { Subject = subject, Body = new TextPart("html") { Text = html } };
         message.From.Add(MailboxAddress.Parse(From));
         message.To.Add(MailboxAddress.Parse(to));
 
