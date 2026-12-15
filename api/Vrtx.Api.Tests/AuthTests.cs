@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.Web;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
@@ -16,13 +17,14 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private const string Password = "correct horse battery";
 
     // Our real email texts, captured instead of delivered.
-    private class CapturingEmailSender(IOptions<EmailOptions> email, IOptions<WebOptions> web) : EmailSender(email, web)
+    private class CapturingEmailSender(HtmlRenderer renderer, IOptions<EmailOptions> email, IOptions<WebOptions> web)
+        : EmailSender(renderer, email, web)
     {
-        public List<(string To, string Subject, string Text)> Sent { get; } = [];
+        public List<(string To, string Subject, string Html)> Sent { get; } = [];
 
-        protected override Task SendAsync(string to, string subject, string text)
+        protected override Task SendAsync(string to, string subject, string html)
         {
-            Sent.Add((to, subject, text));
+            Sent.Add((to, subject, html));
             return Task.CompletedTask;
         }
     }
@@ -56,7 +58,8 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.OK, (await Register(client)).StatusCode);
         var mail = Assert.Single(sender.Sent);
         Assert.Equal("ann@example.com", mail.To);
-        Assert.Matches(@"http://web\.test/confirm\?userId=[0-9a-f-]{36}&code=\S+", mail.Text);
+        // An anchor to the web's confirm page; the & in its query is HTML-encoded.
+        Assert.Matches(@"<a href=""http://web\.test/confirm\?userId=[0-9a-f-]{36}&amp;code=[^""]+"">", mail.Html);
     }
 
     [Fact]
@@ -74,7 +77,8 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var (client, sender) = await ClientAsync();
         await Register(client);
-        var query = Regex.Match(Assert.Single(sender.Sent).Text, @"/confirm(\?\S+)").Groups[1].Value;
+        var href = Regex.Match(Assert.Single(sender.Sent).Html, @"href=""([^""]+)""").Groups[1].Value;
+        var query = new Uri(WebUtility.HtmlDecode(href)).Query;
 
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/auth/confirmEmail{query}")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Login(client)).StatusCode);
