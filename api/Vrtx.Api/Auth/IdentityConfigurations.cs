@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Vrtx.Api.Auth;
 
 // Identity names its tables explicitly ("AspNetRoles", ...), which the snake_case convention leaves alone; name them here (ADR 0013).
-// The user's id is random, not UUIDv7: a v7 id would reveal when the user signed up (ADR 0016).
+// The user's id is random, not UUIDv7: a v7 id would reveal when the user signed up (ADR 0017).
 public class UserConfiguration : IEntityTypeConfiguration<IdentityUser<Guid>>
 {
     public void Configure(EntityTypeBuilder<IdentityUser<Guid>> e)
