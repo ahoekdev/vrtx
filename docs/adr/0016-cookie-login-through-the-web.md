@@ -9,7 +9,7 @@ People log in on the web (#75). Identity's `/auth/login` either returns bearer t
 ## Decision
 - **The cookie, not tokens.** The browser logs in through `/api/auth/login?useCookies=true`, so the cookie is first-party to the web's domain and HttpOnly; no token is ever in JavaScript. Persistent, 14 days sliding: Identity's default.
 - **Server-rendered pages ask the API.** They forward the visitor's cookie to `GET /auth/manage/info`: 200 means logged in, anything else (including an error or a timeout) means logged out, so an API outage never breaks a page.
-- **`Secure` outside Development.** In production the API is reached over plain HTTP on Railway's private network, so Identity's default policy (`SameAsRequest`) would leave the flag off. Development keeps the default, because Safari drops Secure cookies on `http://localhost`.
+- **Always `Secure`.** The flag tells the browser to send the cookie back only over HTTPS. The API sets it, but is reached over plain HTTP on Railway's private network, so Identity's default policy (`SameAsRequest`) would leave it off. Locally the site runs on `http://localhost`, which Chrome and Firefox treat as secure; Safari does not, so local login needs another browser.
 - **Our own `POST /auth/logout`** (`SignInManager.SignOutAsync`, 204): Identity's endpoints have none. Ending no session is harmless, so it needs no authorization.
 
 Alternatives: bearer tokens (JavaScript holds them, and server-rendered pages never see them); the browser checking the login after the page loads (the header flickers on every load); checking only that the cookie exists (shows Log out for a cookie the API no longer accepts).

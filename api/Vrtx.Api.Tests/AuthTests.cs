@@ -27,21 +27,18 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         }
     }
 
-    private async Task<(HttpClient, CapturingEmailSender)> ClientAsync(string environment = "Development")
+    private async Task<(HttpClient, CapturingEmailSender)> ClientAsync()
     {
         await factory.ResetDatabaseAsync();
         CapturingEmailSender? sender = null;
         var app = factory.WithWebHostBuilder(b =>
         {
-            b.UseEnvironment(environment);
             b.UseSetting("Web:BaseUrl", "http://web.test");
-            // Outside Development, email goes through Resend; the capturing sender below replaces it.
-            b.UseSetting("Resend:ApiKey", "test");
-            b.UseSetting("Email:From", "Vrtx <no-reply@vrtx.test>");
             b.ConfigureTestServices(s => s.AddSingleton<IEmailSender<IdentityUser<Guid>>>(sp =>
                 sender = ActivatorUtilities.CreateInstance<CapturingEmailSender>(sp)));
         });
-        var client = app.CreateClient();
+        // HTTPS, as browsers reach the site: the client's cookie jar sends the Secure login cookie only over HTTPS.
+        var client = app.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
         _ = app.Services.GetRequiredService<IEmailSender<IdentityUser<Guid>>>();
         return (client, sender!);
     }
@@ -53,9 +50,9 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         client.PostAsJsonAsync($"/auth/login?useCookies={useCookies}", new { email = "ann@example.com", password = Password });
 
     // A client whose user has registered and confirmed their email.
-    private async Task<HttpClient> ConfirmedClientAsync(string environment = "Development")
+    private async Task<HttpClient> ConfirmedClientAsync()
     {
-        var (client, sender) = await ClientAsync(environment);
+        var (client, sender) = await ClientAsync();
         await Register(client);
         var query = Regex.Match(Assert.Single(sender.Sent).Text, @"/confirm(\?\S+)").Groups[1].Value;
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/auth/confirmEmail{query}")).StatusCode);
@@ -109,16 +106,15 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     // The API is reached over plain HTTP on Railway's private network, so the default policy would drop Secure.
-    [Theory]
-    [InlineData("Development", false)]
-    [InlineData("Production", true)]
-    public async Task LoginCookie_IsSecureOutsideDevelopment(string environment, bool secure)
+    [Fact]
+    public async Task LoginCookie_IsSecureOverPlainHttp()
     {
-        var client = await ConfirmedClientAsync(environment);
+        var client = await ConfirmedClientAsync();
 
-        var res = await Login(client, useCookies: true);
+        var res = await client.PostAsJsonAsync("http://localhost/auth/login?useCookies=true",
+            new { email = "ann@example.com", password = Password });
         var cookie = Assert.Single(res.Headers.GetValues("Set-Cookie"), c => c.StartsWith(".AspNetCore.Identity.Application="));
-        Assert.Equal(secure, cookie.Contains("; secure", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains("; secure", cookie, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
