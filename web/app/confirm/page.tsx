@@ -9,7 +9,6 @@ export default function ConfirmPage({ searchParams }: PageProps<"/confirm">) {
       <Suspense fallback={<p>Confirming…</p>}>
         <Result searchParams={searchParams} />
       </Suspense>
-      <Link href="/">Back to the homepage</Link>
     </main>
   );
 }
@@ -35,8 +34,14 @@ async function Result({
     ).ok;
 
   return confirmed ? (
-    <p role="status">Your email address is confirmed.</p>
+    <>
+      <p role="status">Your email address is confirmed.</p>
+      <Link href="/login">Log in</Link>
+    </>
   ) : (
-    <p role="alert">This confirmation link is invalid or has expired.</p>
+    <>
+      <p role="alert">This confirmation link is invalid or has expired.</p>
+      <Link href="/">Back to the homepage</Link>
+    </>
   );
 }
