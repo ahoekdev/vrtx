@@ -2,18 +2,27 @@
 
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { postAuthLogout } from "@/lib/api/__generated__/auth/auth";
+import { Toast } from "@/components/ui/toast";
+import { usePostAuthLogout } from "@/lib/api/__generated__/auth/auth";
 
-// The plain function, not the mutation hook: the header sits outside <Providers>, so it has no QueryClient.
 export default function LogoutButton() {
   const router = useRouter();
-  return (
-    <Button
-      onClick={async () => {
-        await postAuthLogout();
+  const toastManager = Toast.useToastManager();
+  const postAuthLogout = usePostAuthLogout({
+    mutation: {
+      onSuccess: () => {
         router.push("/");
         router.refresh();
-      }}
+      },
+      // The cookie is still there, so stay on the page and keep the button.
+      onError: () =>
+        toastManager.add({ description: "Couldn't log out. Try again." }),
+    },
+  });
+  return (
+    <Button
+      disabled={postAuthLogout.isPending}
+      onClick={() => postAuthLogout.mutate()}
     >
       Log out
     </Button>
