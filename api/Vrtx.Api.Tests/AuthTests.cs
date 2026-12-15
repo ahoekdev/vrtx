@@ -37,7 +37,8 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
             b.ConfigureTestServices(s => s.AddSingleton<IEmailSender<IdentityUser<Guid>>>(sp =>
                 sender = ActivatorUtilities.CreateInstance<CapturingEmailSender>(sp)));
         });
-        var client = app.CreateClient();
+        // HTTPS, as browsers reach the site: the client's cookie jar sends the Secure login cookie only over HTTPS.
+        var client = app.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
         _ = app.Services.GetRequiredService<IEmailSender<IdentityUser<Guid>>>();
         return (client, sender!);
     }
@@ -45,8 +46,18 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private static Task<HttpResponseMessage> Register(HttpClient client, string password = Password) =>
         client.PostAsJsonAsync("/auth/register", new { email = "ann@example.com", password });
 
-    private static Task<HttpResponseMessage> Login(HttpClient client) =>
-        client.PostAsJsonAsync("/auth/login", new { email = "ann@example.com", password = Password });
+    private static Task<HttpResponseMessage> Login(HttpClient client, bool useCookies = false) =>
+        client.PostAsJsonAsync($"/auth/login?useCookies={useCookies}", new { email = "ann@example.com", password = Password });
+
+    // A client whose user has registered and confirmed their email.
+    private async Task<HttpClient> ConfirmedClientAsync()
+    {
+        var (client, sender) = await ClientAsync();
+        await Register(client);
+        var query = Regex.Match(Assert.Single(sender.Sent).Text, @"/confirm(\?\S+)").Groups[1].Value;
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/auth/confirmEmail{query}")).StatusCode);
+        return client;
+    }
 
     [Fact]
     public async Task Register_SendsLinkToConfirmPage()
@@ -62,12 +73,48 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task ConfirmedUser_CanLogIn()
     {
-        var (client, sender) = await ClientAsync();
-        await Register(client);
-        var query = Regex.Match(Assert.Single(sender.Sent).Text, @"/confirm(\?\S+)").Groups[1].Value;
+        var client = await ConfirmedClientAsync();
 
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/auth/confirmEmail{query}")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Login(client)).StatusCode);
+    }
+
+    [Fact]
+    public async Task LoginWithCookies_LetsManageInfoSeeTheUser()
+    {
+        var client = await ConfirmedClientAsync();
+
+        Assert.Equal(HttpStatusCode.OK, (await Login(client, useCookies: true)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/auth/manage/info")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Logout_EndsTheSession()
+    {
+        var client = await ConfirmedClientAsync();
+        await Login(client, useCookies: true);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/auth/logout", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/auth/manage/info")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Logout_WithoutSession_Returns204()
+    {
+        var (client, _) = await ClientAsync();
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/auth/logout", null)).StatusCode);
+    }
+
+    // The API is reached over plain HTTP on Railway's private network, so the default policy would drop Secure.
+    [Fact]
+    public async Task LoginCookie_IsSecureOverPlainHttp()
+    {
+        var client = await ConfirmedClientAsync();
+
+        var res = await client.PostAsJsonAsync("http://localhost/auth/login?useCookies=true",
+            new { email = "ann@example.com", password = Password });
+        var cookie = Assert.Single(res.Headers.GetValues("Set-Cookie"), c => c.StartsWith(".AspNetCore.Identity.Application="));
+        Assert.Contains("; secure", cookie, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
