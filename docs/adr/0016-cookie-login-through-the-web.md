@@ -1,0 +1,20 @@
+# 16. Login with Identity's cookie, through the web
+
+## Status
+Accepted
+
+## Context
+People log in on the web (#75). Identity's `/auth/login` either returns bearer tokens or sets a cookie (`?useCookies=true`). The browser reaches the API only through the web's `/api` rewrite (ADR 4), and server-rendered pages need to know whether the visitor is logged in, to show Log in or Log out on first render.
+
+## Decision
+- **The cookie, not tokens.** The browser logs in through `/api/auth/login?useCookies=true`, so the cookie is first-party to the web's domain and HttpOnly; no token is ever in JavaScript. Persistent, 14 days sliding: Identity's default.
+- **Server-rendered pages ask the API.** They forward the visitor's cookie to `GET /auth/manage/info`: 200 means logged in, anything else (including an error or a timeout) means logged out, so an API outage never breaks a page.
+- **`Secure` outside Development.** In production the API is reached over plain HTTP on Railway's private network, so Identity's default policy (`SameAsRequest`) would leave the flag off. Development keeps the default, because Safari drops Secure cookies on `http://localhost`.
+- **Our own `POST /auth/logout`** (`SignInManager.SignOutAsync`, 204): Identity's endpoints have none. Ending no session is harmless, so it needs no authorization.
+
+Alternatives: bearer tokens (JavaScript holds them, and server-rendered pages never see them); the browser checking the login after the page loads (the header flickers on every load); checking only that the cookie exists (shows Log out for a cookie the API no longer accepts).
+
+## Consequences
+- Every page view makes one extra call to the API, and the header is rendered dynamically.
+- The cookie is signed with the Data Protection keys in Postgres (ADR 15); until #73 encrypts them, anyone who can read the database can forge one.
+- A mobile app would use bearer tokens from the same endpoint.

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.OpenApi;
 
@@ -19,6 +21,11 @@ public static class AuthServices
                 o.SignIn.RequireConfirmedEmail = true;
             })
             .AddEntityFrameworkStores<AppDb>();
+        // Railway's private network reaches the API over plain HTTP, so the default (SameAsRequest) would drop Secure.
+        // Development keeps it: Safari drops Secure cookies on http://localhost (ADR 0016).
+        services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
+            .Configure<IHostEnvironment>((o, env) =>
+                o.Cookie.SecurePolicy = env.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always);
         services.ConfigureAll<OpenApiOptions>(o => o.AddSchemaTransformer<RegisterRequestSchemaTransformer>());
         return services;
     }

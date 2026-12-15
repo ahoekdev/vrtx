@@ -27,13 +27,17 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         }
     }
 
-    private async Task<(HttpClient, CapturingEmailSender)> ClientAsync()
+    private async Task<(HttpClient, CapturingEmailSender)> ClientAsync(string environment = "Development")
     {
         await factory.ResetDatabaseAsync();
         CapturingEmailSender? sender = null;
         var app = factory.WithWebHostBuilder(b =>
         {
+            b.UseEnvironment(environment);
             b.UseSetting("Web:BaseUrl", "http://web.test");
+            // Outside Development, email goes through Resend; the capturing sender below replaces it.
+            b.UseSetting("Resend:ApiKey", "test");
+            b.UseSetting("Email:From", "Vrtx <no-reply@vrtx.test>");
             b.ConfigureTestServices(s => s.AddSingleton<IEmailSender<IdentityUser<Guid>>>(sp =>
                 sender = ActivatorUtilities.CreateInstance<CapturingEmailSender>(sp)));
         });
@@ -45,8 +49,18 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private static Task<HttpResponseMessage> Register(HttpClient client, string password = Password) =>
         client.PostAsJsonAsync("/auth/register", new { email = "ann@example.com", password });
 
-    private static Task<HttpResponseMessage> Login(HttpClient client) =>
-        client.PostAsJsonAsync("/auth/login", new { email = "ann@example.com", password = Password });
+    private static Task<HttpResponseMessage> Login(HttpClient client, bool useCookies = false) =>
+        client.PostAsJsonAsync($"/auth/login?useCookies={useCookies}", new { email = "ann@example.com", password = Password });
+
+    // A client whose user has registered and confirmed their email.
+    private async Task<HttpClient> ConfirmedClientAsync(string environment = "Development")
+    {
+        var (client, sender) = await ClientAsync(environment);
+        await Register(client);
+        var query = Regex.Match(Assert.Single(sender.Sent).Text, @"/confirm(\?\S+)").Groups[1].Value;
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/auth/confirmEmail{query}")).StatusCode);
+        return client;
+    }
 
     [Fact]
     public async Task Register_SendsLinkToConfirmPage()
@@ -62,12 +76,49 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task ConfirmedUser_CanLogIn()
     {
-        var (client, sender) = await ClientAsync();
-        await Register(client);
-        var query = Regex.Match(Assert.Single(sender.Sent).Text, @"/confirm(\?\S+)").Groups[1].Value;
+        var client = await ConfirmedClientAsync();
 
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/auth/confirmEmail{query}")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Login(client)).StatusCode);
+    }
+
+    [Fact]
+    public async Task LoginWithCookies_LetsManageInfoSeeTheUser()
+    {
+        var client = await ConfirmedClientAsync();
+
+        Assert.Equal(HttpStatusCode.OK, (await Login(client, useCookies: true)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/auth/manage/info")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Logout_EndsTheSession()
+    {
+        var client = await ConfirmedClientAsync();
+        await Login(client, useCookies: true);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/auth/logout", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/auth/manage/info")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Logout_WithoutSession_Returns204()
+    {
+        var (client, _) = await ClientAsync();
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/auth/logout", null)).StatusCode);
+    }
+
+    // The API is reached over plain HTTP on Railway's private network, so the default policy would drop Secure.
+    [Theory]
+    [InlineData("Development", false)]
+    [InlineData("Production", true)]
+    public async Task LoginCookie_IsSecureOutsideDevelopment(string environment, bool secure)
+    {
+        var client = await ConfirmedClientAsync(environment);
+
+        var res = await Login(client, useCookies: true);
+        var cookie = Assert.Single(res.Headers.GetValues("Set-Cookie"), c => c.StartsWith(".AspNetCore.Identity.Application="));
+        Assert.Equal(secure, cookie.Contains("; secure", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
