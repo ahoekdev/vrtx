@@ -12,7 +12,10 @@ builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDb>();
 builder.Services.AddAuth();
 // Skipped while generating the spec: Identity's built-in no-op sender stands in, and there are no email settings to check.
-if (!generatingOpenApi) builder.AddEmail();
+if (!generatingOpenApi)
+{
+    builder.AddEmail();
+}
 
 var app = builder.Build();
 

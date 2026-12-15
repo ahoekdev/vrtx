@@ -1,0 +1,6 @@
+root = true
+
+# Braces after if, else and loops, even for one statement (#90). `just api-format-check` enforces it; `dotnet format` fixes it.
+[*.cs]
+csharp_prefer_braces = true:error
+dotnet_diagnostic.IDE0011.severity = error

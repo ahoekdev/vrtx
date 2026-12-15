@@ -12,7 +12,9 @@ public static class AuthEndpoints
             .Add(endpoint =>
             {
                 if (endpoint is RouteEndpointBuilder { RoutePattern.RawText: "/auth/register" })
+                {
                     endpoint.FilterFactories.Add((_, next) => async context => KeyErrorsByField(await next(context)));
+                }
             });
         return app;
     }

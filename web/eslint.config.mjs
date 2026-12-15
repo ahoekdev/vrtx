@@ -30,6 +30,8 @@ const eslintConfig = defineConfig([
   },
   // Last: turns off style rules that would fight Prettier.
   prettier,
+  // After prettier, which switches curly off; "all" doesn't fight it. Braces after if, else and loops (#90).
+  { rules: { curly: ["error", "all"] } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
