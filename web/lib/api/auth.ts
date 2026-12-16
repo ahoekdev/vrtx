@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { getAuthManageInfo } from "./__generated__/auth/auth";
 
-// ASP.NET Identity's default name; AuthServices.cs doesn't change it. Rename both together.
+// Set in api/Vrtx.Api/Auth/AuthServices.cs (ADR 0016); rename both in the same release.
 const sessionCookie = ".AspNetCore.Identity.Application";
 
 // Server only: asks the API whether the visitor's cookie is a live session (ADR 0016). Any failure counts as logged
