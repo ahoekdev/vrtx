@@ -12,13 +12,18 @@ export function serverErrors<TValues extends object>(
   values: TValues,
 ) {
   const errors = Object.entries((error as RequestError).info?.errors ?? {});
-  if (errors.length === 0) return { form: "Something went wrong.", fields: {} };
+  if (errors.length === 0) {
+    return { form: "Something went wrong.", fields: {} };
+  }
 
   const fields: Partial<Record<keyof TValues, string>> = {};
   const formMessages: string[] = [];
   for (const [key, messages] of errors) {
-    if (key in values) fields[key as keyof TValues] = messages.join(" ");
-    else formMessages.push(...messages);
+    if (key in values) {
+      fields[key as keyof TValues] = messages.join(" ");
+    } else {
+      formMessages.push(...messages);
+    }
   }
   return { form: formMessages.join(" ") || undefined, fields };
 }

@@ -29,6 +29,11 @@ web-test:
 web:
     npm run dev
 
+# Run the end-to-end tests against the real stack; starts Postgres and Mailpit, then the API and web app on 5081 and 3001 (ADR 0015)
+e2e *args:
+    docker compose up -d
+    cd web && npx playwright test {{args}}
+
 # Lint the web app
 [working-directory: 'web']
 web-lint:
@@ -77,6 +82,7 @@ web-typecheck:
 setup:
     npm ci
     cd web && npm ci
+    cd web && npx playwright install chromium
     [ -f web/.env.local ] || cp web/.env.example web/.env.local
     dotnet restore api
     cd api && dotnet tool restore

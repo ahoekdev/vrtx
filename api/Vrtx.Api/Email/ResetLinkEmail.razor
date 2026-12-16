@@ -1,0 +1,6 @@
+@* Rendered by EmailSender (ADR 0016); Razor HTML-encodes the values. *@
+<p><a href="@Link">Reset your password</a></p>
+
+@code {
+    [Parameter, EditorRequired] public string Link { get; set; } = "";
+}

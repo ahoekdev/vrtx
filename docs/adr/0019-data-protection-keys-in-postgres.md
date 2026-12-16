@@ -1,4 +1,4 @@
-# 15. Data Protection keys in Postgres
+# 19. Data Protection keys in Postgres
 
 ## Status
 Accepted
