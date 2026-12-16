@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { expect, test, type User } from "./fixtures";
+import { Mailpit } from "./fixtures/mailpit";
 
 async function signUp(page: Page, { email, password }: User) {
   await page.goto("/signup");
@@ -11,7 +12,7 @@ async function signUp(page: Page, { email, password }: User) {
 
 test("a new user confirms their email with the link from the mail", async ({
   page,
-  mailpit,
+  request,
   users,
 }) => {
   const user = users.credentials();
@@ -21,7 +22,7 @@ test("a new user confirms their email with the link from the mail", async ({
   ).toBeVisible();
 
   // Open the mail as a mail client would and click its link, like a user.
-  await page.goto(await mailpit.viewUrl(user.email));
+  await page.goto(await new Mailpit(request).viewUrl(user.email));
   await page.getByRole("link", { name: "Confirm your email address" }).click();
   await expect(
     page.getByText("Your email address is confirmed."),

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, type APIRequestContext } from "@playwright/test";
-import type { Mailpit } from "./mailpit";
+import { Mailpit } from "./mailpit";
 
 export interface User {
   email: string;
@@ -9,10 +9,11 @@ export interface User {
 
 // Accounts through the API the web app calls, not the forms: only a page's own spec drives its form (ADR 0015).
 export class Users {
-  constructor(
-    private readonly request: APIRequestContext,
-    private readonly mailpit: Mailpit,
-  ) {}
+  private readonly mailpit: Mailpit;
+
+  constructor(private readonly request: APIRequestContext) {
+    this.mailpit = new Mailpit(request);
+  }
 
   // A fresh address per call, so tests never collide and the database needs no reset.
   credentials(): User {
