@@ -13,9 +13,11 @@ public static class AuthEndpoints
             .Add(endpoint =>
             {
                 if (endpoint is RouteEndpointBuilder { RoutePattern.RawText: "/auth/register" })
+                {
                     endpoint.FilterFactories.Add((_, next) => async context => KeyErrorsByField(await next(context)));
+                }
             });
-        // Identity's endpoints have no logout (ADR 0016). Ending no session is fine too, so it needs no authorization.
+        // Identity's endpoints have no logout (ADR 0020). Ending no session is fine too, so it needs no authorization.
         auth.MapPost("/logout", async (SignInManager<IdentityUser<Guid>> signIn) =>
         {
             await signIn.SignOutAsync();
