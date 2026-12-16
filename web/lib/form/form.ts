@@ -28,7 +28,9 @@ export function useFieldErrors() {
       .join(" "),
     // Leaving a field without typing doesn't count as its first blur.
     onBlur: () => {
-      if (field.state.meta.isDirty) field.handleBlur();
+      if (field.state.meta.isDirty) {
+        field.handleBlur();
+      }
     },
   };
 }

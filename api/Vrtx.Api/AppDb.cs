@@ -11,7 +11,7 @@ public class AppDb(DbContextOptions<AppDb> options)
 {
     public DbSet<Lodge> Lodges => Set<Lodge>();
 
-    // Data Protection keys (ADR 0015).
+    // Data Protection keys (ADR 0019).
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

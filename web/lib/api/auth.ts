@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 import { getAuthManageInfo } from "./__generated__/auth/auth";
 
-// Set in api/Vrtx.Api/Auth/AuthServices.cs (ADR 0016); rename both in the same release.
+// Set in api/Vrtx.Api/Auth/AuthServices.cs (ADR 0020); rename both in the same release.
 const sessionCookie = ".AspNetCore.Identity.Application";
 
-// Server only: asks the API whether the visitor's cookie is a live session (ADR 0016). Any failure counts as logged
+// Server only: asks the API whether the visitor's cookie is a live session (ADR 0020). Any failure counts as logged
 // out, so an API outage or a slow API never breaks a page.
 export async function isLoggedIn(): Promise<boolean> {
   const cookieStore = await cookies();

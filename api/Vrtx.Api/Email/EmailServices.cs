@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Identity;
 using Resend;
 
@@ -11,6 +12,8 @@ public static class EmailServices
         var services = builder.Services;
         services.AddOptions<EmailOptions>().BindConfiguration("Email").ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<WebOptions>().BindConfiguration("Web").ValidateDataAnnotations().ValidateOnStart();
+        // Renders the email templates (ADR 0016); thread-safe through its dispatcher.
+        services.AddSingleton<HtmlRenderer>();
 
         if (builder.Environment.IsDevelopment())
         {

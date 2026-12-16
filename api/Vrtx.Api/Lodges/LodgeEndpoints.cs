@@ -12,11 +12,18 @@ public static class LodgeEndpoints
         lodges.MapGet("", async Task<Results<Ok<LodgeSlice>, BadRequest>> (AppDb db, Guid? cursor, int? limit, CancellationToken ct) =>
         {
             var take = limit ?? 20;
-            if (take <= 0) return TypedResults.BadRequest();
+            if (take <= 0)
+            {
+                return TypedResults.BadRequest();
+            }
+
             take = Math.Min(take, 100);
 
             var q = db.Lodges.AsNoTracking();
-            if (cursor is { } c) q = q.Where(l => l.Id.CompareTo(c) < 0);
+            if (cursor is { } c)
+            {
+                q = q.Where(l => l.Id.CompareTo(c) < 0);
+            }
 
             var rows = await q.OrderByDescending(l => l.Id).Take(take + 1)
                 .Select(l => new LodgeDto(l.Id, l.Name, l.CreatedAt)).ToListAsync(ct);

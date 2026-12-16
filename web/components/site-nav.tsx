@@ -17,7 +17,9 @@ export default function SiteNav() {
 }
 
 async function AccountLinks() {
-  if (await isLoggedIn()) return <LogoutButton />;
+  if (await isLoggedIn()) {
+    return <LogoutButton />;
+  }
   return (
     <>
       <NavLink href="/login">Log in</NavLink>
