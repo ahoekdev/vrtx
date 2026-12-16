@@ -11,6 +11,8 @@ let browserQueryClient: QueryClient | undefined;
 
 // Server: a new client per request, so no data leaks between users. Browser: one client, kept if React suspends on first render.
 export function getQueryClient() {
-  if (environmentManager.isServer()) return makeQueryClient();
+  if (environmentManager.isServer()) {
+    return makeQueryClient();
+  }
   return (browserQueryClient ??= makeQueryClient());
 }

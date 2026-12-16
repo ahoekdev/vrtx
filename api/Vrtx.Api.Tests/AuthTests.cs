@@ -68,7 +68,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var (client, sender) = await ClientAsync();
         await Register(client);
 
-        var id = Regex.Match(Assert.Single(sender.Sent).Text, @"userId=([0-9a-f-]{36})").Groups[1].Value;
+        var id = Regex.Match(Assert.Single(sender.Sent).Html, @"userId=([0-9a-f-]{36})").Groups[1].Value;
         Assert.Equal(4, Guid.Parse(id).Version);
     }
 
