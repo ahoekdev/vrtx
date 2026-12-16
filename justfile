@@ -19,6 +19,11 @@ api:
 api-test:
     dotnet test
 
+# Run the web unit tests (Vitest, ADR 0018)
+[working-directory: 'web']
+web-test:
+    npm test
+
 # Run the web app on http://localhost:3000
 [working-directory: 'web']
 web:
