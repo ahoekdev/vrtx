@@ -1,15 +1,30 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
-import { confirmEmail, newEmail, signUp } from "./users";
+import type { Page } from "@playwright/test";
+import { expect, newEmail, PASSWORD, test } from "./fixtures";
+
+async function signUp(page: Page, email: string) {
+  await page.goto("/signup");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign up" }).click();
+}
 
 test("a new user confirms their email with the link from the mail", async ({
   page,
-  request,
+  mailpit,
 }) => {
   const email = newEmail();
   await signUp(page, email);
   await expect(page.getByText(`Check your inbox at ${email}`)).toBeVisible();
-  await confirmEmail(page, request, email);
+
+  // Open the mail as a mail client would and click its link, like a user.
+  await page.goto(
+    `http://localhost:8025/view/${await mailpit.messageId(email)}.html`,
+  );
+  await page.getByRole("link", { name: "Confirm your email address" }).click();
+  await expect(
+    page.getByText("Your email address is confirmed."),
+  ).toBeVisible();
 });
 
 test("signing up with a registered email shows the error on the email field", async ({

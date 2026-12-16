@@ -28,6 +28,11 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
     },
   },
+  // Playwright fixtures hand over their value with a function named `use`, which is not React's hook (ADR 0015).
+  {
+    files: ["e2e/**"],
+    rules: { "react-hooks/rules-of-hooks": "off" },
+  },
   // Last: turns off style rules that would fight Prettier.
   prettier,
   // After prettier, which switches curly off; "all" doesn't fight it. Braces after if, else and loops (#90).
