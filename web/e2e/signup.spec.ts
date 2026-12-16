@@ -1,24 +1,27 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, MAILPIT_URL, newEmail, PASSWORD, test } from "./fixtures";
+import { expect, test, type User } from "./fixtures";
 
-async function signUp(page: Page, email: string) {
+async function signUp(page: Page, { email, password }: User) {
   await page.goto("/signup");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign up" }).click();
 }
 
 test("a new user confirms their email with the link from the mail", async ({
   page,
   mailpit,
+  users,
 }) => {
-  const email = newEmail();
-  await signUp(page, email);
-  await expect(page.getByText(`Check your inbox at ${email}`)).toBeVisible();
+  const user = users.credentials();
+  await signUp(page, user);
+  await expect(
+    page.getByText(`Check your inbox at ${user.email}`),
+  ).toBeVisible();
 
   // Open the mail as a mail client would and click its link, like a user.
-  await page.goto(`${MAILPIT_URL}/view/${await mailpit.messageId(email)}.html`);
+  await page.goto(await mailpit.viewUrl(user.email));
   await page.getByRole("link", { name: "Confirm your email address" }).click();
   await expect(
     page.getByText("Your email address is confirmed."),
@@ -27,17 +30,20 @@ test("a new user confirms their email with the link from the mail", async ({
 
 test("signing up with a registered email shows the error on the email field", async ({
   page,
+  users,
 }) => {
-  const email = newEmail();
-  await signUp(page, email);
-  await expect(page.getByText(`Check your inbox at ${email}`)).toBeVisible();
+  const user = users.credentials();
+  await signUp(page, user);
+  await expect(
+    page.getByText(`Check your inbox at ${user.email}`),
+  ).toBeVisible();
 
   // The form resets after a successful signup; send the same address again.
-  await signUp(page, email);
+  await signUp(page, user);
   // The error belongs to the field (its description), not to the form.
   // Identity's own wording, pinned on purpose: a change in it should fail here.
   await expect(page.getByLabel("Email")).toHaveAccessibleDescription(
-    `Username '${email}' is already taken.`,
+    `Username '${user.email}' is already taken.`,
   );
 });
 

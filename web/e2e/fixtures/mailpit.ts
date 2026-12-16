@@ -1,45 +1,39 @@
-import { test as base, expect } from "@playwright/test";
+import { expect, type APIRequestContext } from "@playwright/test";
 
-// Mailpit from docker-compose.yml catches the mail the API sends (ADR 0012).
-export const MAILPIT_URL = "http://localhost:8025";
+// The mail the API sends, caught by Mailpit from docker-compose.yml (ADR 0012).
+export class Mailpit {
+  private static readonly url = "http://localhost:8025";
 
-interface Mailpit {
+  constructor(private readonly request: APIRequestContext) {}
+
   // The id of the mail sent to `email`, waiting for Mailpit to index it.
-  messageId(email: string): Promise<string>;
-  // The link in that mail, as the user would follow it.
-  link(email: string): Promise<URL>;
-}
+  async messageId(email: string) {
+    // The mail is sent while the request runs, but Mailpit may index it a moment later.
+    let id = "";
+    await expect
+      .poll(async () => {
+        const search = await this.request.get(`${Mailpit.url}/api/v1/search`, {
+          params: { query: `to:"${email}"` },
+        });
+        id = (await search.json()).messages[0]?.ID ?? "";
+        return id;
+      })
+      .not.toBe("");
+    return id;
+  }
 
-interface MailpitFixtures {
-  mailpit: Mailpit;
-}
+  // The mail to `email` as a mail client shows it, to open in the browser.
+  async viewUrl(email: string) {
+    return `${Mailpit.url}/view/${await this.messageId(email)}.html`;
+  }
 
-export const test = base.extend<MailpitFixtures>({
-  mailpit: async ({ request }, use) => {
-    async function messageId(email: string) {
-      // The mail is sent while the request runs, but Mailpit may index it a moment later.
-      let id = "";
-      await expect
-        .poll(async () => {
-          const search = await request.get(`${MAILPIT_URL}/api/v1/search`, {
-            params: { query: `to:"${email}"` },
-          });
-          id = (await search.json()).messages[0]?.ID ?? "";
-          return id;
-        })
-        .not.toBe("");
-      return id;
-    }
-    await use({
-      messageId,
-      async link(email) {
-        const message = await request.get(
-          `${MAILPIT_URL}/api/v1/message/${await messageId(email)}`,
-        );
-        const href = /href="([^"]+)"/.exec((await message.json()).HTML)?.[1];
-        expect(href, `a link in the mail to ${email}`).toBeDefined();
-        return new URL(href!.replaceAll("&amp;", "&"));
-      },
-    });
-  },
-});
+  // The link in the mail to `email`, as the user would follow it.
+  async link(email: string) {
+    const message = await this.request.get(
+      `${Mailpit.url}/api/v1/message/${await this.messageId(email)}`,
+    );
+    const href = /href="([^"]+)"/.exec((await message.json()).HTML)?.[1];
+    expect(href, `a link in the mail to ${email}`).toBeDefined();
+    return new URL(href!.replaceAll("&amp;", "&"));
+  }
+}
