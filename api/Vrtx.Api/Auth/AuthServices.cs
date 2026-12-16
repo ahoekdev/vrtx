@@ -5,13 +5,13 @@ namespace Vrtx.Api.Auth;
 
 public static class AuthServices
 {
-    // Identity with passwords: length over composition rules (ADR 0013).
+    // Identity with passwords: length over composition rules; 15 since MFA is optional (ADR 0013).
     public static IServiceCollection AddAuth(this IServiceCollection services)
     {
         services.AddAuthorization();
         services.AddIdentityApiEndpoints<IdentityUser<Guid>>(o =>
             {
-                o.Password.RequiredLength = 12;
+                o.Password.RequiredLength = 15;
                 o.Password.RequireDigit = false;
                 o.Password.RequireLowercase = false;
                 o.Password.RequireUppercase = false;

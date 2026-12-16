@@ -97,7 +97,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task ShortPassword_Returns400AndSendsNothing()
     {
         var (client, sender) = await ClientAsync();
-        var res = await Register(client, password: "eleven char");
+        var res = await Register(client, password: "fourteen chars");
 
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
         Assert.Contains("password", (await res.Content.ReadFromJsonAsync<HttpValidationProblemDetails>())!.Errors.Keys);
