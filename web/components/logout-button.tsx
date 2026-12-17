@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+
 import { Button } from "@/components/ui/button";
 import { Toast } from "@/components/ui/toast";
 import { usePostAuthLogout } from "@/lib/api/__generated__/auth/auth";

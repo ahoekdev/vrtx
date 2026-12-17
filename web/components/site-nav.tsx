@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+
 import { isLoggedIn } from "@/lib/api/auth";
+
 import LogoutButton from "./logout-button";
 import NavLink from "./nav-link";
 import styles from "./site-nav.module.css";

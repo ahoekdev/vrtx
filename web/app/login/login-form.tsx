@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+
 import { usePostAuthLogin } from "@/lib/api/__generated__/auth/auth";
 import { PostAuthLoginBody } from "@/lib/api/__generated__/auth/auth.zod";
 import { useAppForm } from "@/lib/form/form";

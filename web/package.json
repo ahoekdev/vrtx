@@ -32,11 +32,14 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "^10.2.0",
+    "node-html-parser": "^9.0.22",
     "orval": "^8.52.0",
     "prettier": "3.10.2",
     "stylelint": "^18.2.0",
     "stylelint-config-css-modules": "^4.7.0",
+    "stylelint-config-recess-order": "^7.10.2",
     "stylelint-config-standard": "^41.1.0",
+    "stylelint-order": "^9.0.0",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

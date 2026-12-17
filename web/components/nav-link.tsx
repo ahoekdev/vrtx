@@ -4,6 +4,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
+
 import styles from "./nav-link.module.css";
 
 // A plain Route, not Link's URL object: the pathname comparison needs a string.
