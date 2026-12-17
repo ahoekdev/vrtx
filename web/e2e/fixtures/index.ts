@@ -3,7 +3,6 @@ import { request, test as base } from "@playwright/test";
 import { Accounts, type Credentials } from "./accounts";
 import { Inbox } from "./inbox";
 import { LoginPage } from "./login-page";
-import { Mailpit } from "./mailpit";
 import { SignupPage } from "./signup-page";
 
 export { expect } from "@playwright/test";
@@ -16,13 +15,13 @@ interface Account extends Credentials {
 interface TestFixtures {
   signupPage: SignupPage;
   loginPage: LoginPage;
-  inbox: Inbox;
   // A fresh address and password, not registered yet.
   newCredentials: Credentials;
 }
 
 interface WorkerFixtures {
   account: Account;
+  inbox: Inbox;
 }
 
 // Specs import `test` and `expect` from here; the classes live one per file next to it (ADR 0015).
@@ -35,10 +34,10 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   // One account per parallel worker, created and logged in through the API (Playwright's "one account per parallel
   // worker" pattern): tests that change what an account owns never share it with another worker (ADR 0015).
   account: [
-    async ({}, use, workerInfo) => {
+    async ({ inbox }, use, workerInfo) => {
       // Starts without cookies, so the login begins logged out (as in the docs' pattern).
       const context = await request.newContext({ storageState: undefined });
-      const accounts = new Accounts(context);
+      const accounts = new Accounts(context, inbox);
       const credentials = await accounts.createConfirmed();
       await accounts.logIn(credentials);
       const storageStatePath = path.join(
@@ -57,9 +56,15 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },
-  inbox: async ({ page, request }, use) => {
-    await use(new Inbox(page, new Mailpit(request)));
-  },
+  // One per worker, with its own request context: the account setup (worker) and the tests share it.
+  inbox: [
+    async ({}, use) => {
+      const context = await request.newContext({ storageState: undefined });
+      await use(new Inbox(context));
+      await context.dispose();
+    },
+    { scope: "worker" },
+  ],
   newCredentials: async ({}, use) => {
     await use(Accounts.newCredentials());
   },

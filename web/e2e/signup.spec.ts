@@ -15,7 +15,7 @@ test("a new user confirms their email with the link from the mail", async ({
     page.getByText(`Check your inbox at ${newCredentials.email}`),
   ).toBeVisible();
 
-  await inbox.open(newCredentials.email);
+  await inbox.open(page, newCredentials.email);
   await page.getByRole("link", { name: "Confirm your email address" }).click();
   await expect(
     page.getByText("Your email address is confirmed."),

@@ -9,7 +9,7 @@ import {
   getPostAuthLoginUrl,
   getPostAuthRegisterUrl,
 } from "@/lib/api/__generated__/auth/auth";
-import { Mailpit } from "./mailpit";
+import type { Inbox } from "./inbox";
 
 export interface Credentials {
   email: string;
@@ -19,11 +19,10 @@ export interface Credentials {
 // Accounts straight through the API, with the generated URL builders: setup only prepares state, and the signup and
 // login specs test the forms and the web's /api rewrite (ADR 0015).
 export class Accounts {
-  private readonly mailpit: Mailpit;
-
-  constructor(private readonly request: APIRequestContext) {
-    this.mailpit = new Mailpit(request);
-  }
+  constructor(
+    private readonly request: APIRequestContext,
+    private readonly inbox: Inbox,
+  ) {}
 
   // A fresh address each time, so tests never collide and the database needs no reset.
   static newCredentials(): Credentials {
@@ -40,7 +39,7 @@ export class Accounts {
       data: credentials satisfies RegisterRequest,
     });
     expect(register.ok()).toBe(true);
-    const params = await this.mailpit.linkParams(
+    const params = await this.inbox.linkParams(
       credentials.email,
       "Confirm your email address",
     );
