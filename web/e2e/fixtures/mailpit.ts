@@ -3,14 +3,14 @@ import { expect, type APIRequestContext } from "@playwright/test";
 // Mailpit from docker-compose.yml catches the mail the API sends (ADR 0012). Used through its API only, by the
 // fixtures; no spec drives Mailpit's own pages (ADR 0015).
 export class Mailpit {
-  private static readonly url = "http://localhost:8025";
+  private static readonly apiUrl = "http://localhost:8025/api/v1";
 
   constructor(private readonly request: APIRequestContext) {}
 
   // The HTML of the mail sent to `email`, as our API wrote it.
   async html(email: string): Promise<string> {
     const message = await this.request.get(
-      `${Mailpit.url}/api/v1/message/${await this.messageId(email)}`,
+      `${Mailpit.apiUrl}/message/${await this.messageId(email)}`,
     );
     return (await message.json()).HTML;
   }
@@ -27,7 +27,7 @@ export class Mailpit {
     let id = "";
     await expect
       .poll(async () => {
-        const search = await this.request.get(`${Mailpit.url}/api/v1/search`, {
+        const search = await this.request.get(`${Mailpit.apiUrl}/search`, {
           params: { query: `to:"${email}"` },
         });
         id = (await search.json()).messages[0]?.ID ?? "";
