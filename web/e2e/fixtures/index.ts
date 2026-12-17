@@ -1,6 +1,9 @@
 import path from "node:path";
+
 import { request, test as base } from "@playwright/test";
+
 import type { RegisterRequest } from "@/lib/api/__generated__/api.schemas";
+
 import { Accounts } from "./accounts";
 import { Inbox } from "./inbox";
 import { LoginPage } from "./login-page";

@@ -1,4 +1,5 @@
 import { sessionCookie } from "@/lib/api/session-cookie";
+
 import { expect, test } from "./fixtures";
 
 // Logged in by default. The redirect comes inside the streamed page, after the response (ADR 0020).

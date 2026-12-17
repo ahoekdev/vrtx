@@ -1,11 +1,14 @@
+import { randomUUID } from "node:crypto";
+
+import { expect, type APIRequestContext } from "@playwright/test";
+
 import type { LoginRequest } from "@/lib/api/__generated__/api.schemas";
 import {
   getMapIdentityApiAuthConfirmEmailUrl,
   getPostAuthLoginUrl,
   getPostAuthRegisterUrl,
 } from "@/lib/api/__generated__/auth/auth";
-import { expect, type APIRequestContext } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+
 import type { Inbox } from "./inbox";
 
 // Through the API, not the forms: only the signup and login specs test those (ADR 0015).

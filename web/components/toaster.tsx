@@ -1,6 +1,7 @@
 "use client";
 
 import { Toast } from "@/components/ui/toast";
+
 import styles from "./toaster.module.css";
 
 // Renders the toasts added with Toast.useToastManager().add(); the Toast.Provider in <Providers> holds them.

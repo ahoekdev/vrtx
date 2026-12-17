@@ -1,5 +1,6 @@
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+
 import { isLoggedIn } from "@/lib/api/auth";
 
 interface LoggedOutOnlyProps {

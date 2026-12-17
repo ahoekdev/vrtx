@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+
 import type { RegisterRequest } from "@/lib/api/__generated__/api.schemas";
 
 export class LoginPage {

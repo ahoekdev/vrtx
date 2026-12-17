@@ -1,4 +1,5 @@
 import LoggedOutOnly from "@/components/logged-out-only";
+
 import SignupForm from "./signup-form";
 
 export default function SignupPage() {
