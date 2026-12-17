@@ -1,3 +1,4 @@
+import { sessionCookie } from "@/lib/api/session-cookie";
 import { expect, test } from "./fixtures";
 
 // Logged in as the worker's account (the default). The redirect arrives inside the streamed page (ADR 0020), so the
@@ -28,7 +29,7 @@ test.describe("with a session cookie the API no longer accepts", () => {
   }) => {
     await context.addCookies([
       {
-        name: ".AspNetCore.Identity.Application",
+        name: sessionCookie,
         value: "expired",
         url: baseURL,
       },

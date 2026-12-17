@@ -22,7 +22,7 @@ public static class AuthServices
             .AddEntityFrameworkStores<AppDb>();
         services.ConfigureApplicationCookie(o =>
         {
-            // The web reads this name to skip the API when there's no session (web/lib/api/auth.ts, ADR 0020). It's
+            // The web reads this name to skip the API when there's no session (web/lib/api/session-cookie.ts, ADR 0020). It's
             // Identity's default, stated so a framework change can't rename it under the web.
             o.Cookie.Name = ".AspNetCore.Identity.Application";
             // Railway's private network reaches the API over plain HTTP, so the default (SameAsRequest) would drop Secure (ADR 0020).

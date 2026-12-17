@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { isLoggedIn } from "./auth";
+import { sessionCookie } from "./session-cookie";
 
 // A test has no request: each test sets the cookies the visitor sends.
 let sentCookies: string[] = [];
@@ -16,7 +17,7 @@ afterEach(() => {
 });
 
 function withSessionCookie() {
-  sentCookies = [".AspNetCore.Identity.Application"];
+  sentCookies = [sessionCookie];
 }
 
 function apiAnswers(status: number) {
