@@ -26,7 +26,8 @@ export class Accounts {
     };
   }
 
-  async createConfirmed(): Promise<RegisterRequest> {
+  // Registers, confirms and logs in a new user; the session cookie lands in this request context.
+  async logInAsNewUser(): Promise<RegisterRequest> {
     const credentials = Accounts.newCredentials();
     const register = await this.request.post(getPostAuthRegisterUrl(), {
       data: credentials,
@@ -44,15 +45,11 @@ export class Accounts {
       getMapIdentityApiAuthConfirmEmailUrl({ userId: userId!, code: code! }),
     );
     expect(confirm.ok()).toBe(true);
-    return credentials;
-  }
-
-  // The session cookie lands in this request context.
-  async logIn(credentials: RegisterRequest) {
     const login = await this.request.post(
       getPostAuthLoginUrl({ useCookies: true }),
       { data: credentials satisfies LoginRequest },
     );
     expect(login.ok()).toBe(true);
+    return credentials;
   }
 }

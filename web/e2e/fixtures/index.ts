@@ -33,8 +33,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     async ({ inbox }, use, workerInfo) => {
       const context = await request.newContext({ storageState: undefined });
       const accounts = new Accounts(context, inbox);
-      const credentials = await accounts.createConfirmed();
-      await accounts.logIn(credentials);
+      const credentials = await accounts.logInAsNewUser();
       const storageStatePath = path.join(
         workerInfo.project.outputDir,
         `.auth/${workerInfo.parallelIndex}.json`,
