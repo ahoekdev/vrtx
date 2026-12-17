@@ -36,9 +36,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   // worker" pattern): tests that change what an account owns never share it with another worker (ADR 0015).
   account: [
     async ({}, use, workerInfo) => {
-      const context = await request.newContext({
-        baseURL: workerInfo.project.use.baseURL,
-      });
+      // Starts without cookies, so the login begins logged out (as in the docs' pattern).
+      const context = await request.newContext({ storageState: undefined });
       const accounts = new Accounts(context);
       const credentials = await accounts.createConfirmed();
       await accounts.logIn(credentials);
