@@ -7,7 +7,6 @@ import { SignupPage } from "./signup-page";
 
 export { expect } from "@playwright/test";
 
-// The worker's account, and the file holding its logged-in browser state.
 interface Account extends Credentials {
   storageStatePath: string;
 }
@@ -15,7 +14,6 @@ interface Account extends Credentials {
 interface TestFixtures {
   signupPage: SignupPage;
   loginPage: LoginPage;
-  // A fresh address and password, not registered yet.
   newCredentials: Credentials;
 }
 
@@ -24,18 +22,14 @@ interface WorkerFixtures {
   inbox: Inbox;
 }
 
-// Specs import `test` and `expect` from here; the classes live one per file next to it (ADR 0015).
 export const test = base.extend<TestFixtures, WorkerFixtures>({
-  // Tests start logged in as the worker's account. A logged-out spec resets it:
-  // test.use({ storageState: { cookies: [], origins: [] } }).
+  // Logged in by default; a logged-out spec uses test.use({ storageState: { cookies: [], origins: [] } }).
   storageState: async ({ account }, use) => {
     await use(account.storageStatePath);
   },
-  // One account per parallel worker, created and logged in through the API (Playwright's "one account per parallel
-  // worker" pattern): tests that change what an account owns never share it with another worker (ADR 0015).
+  // Playwright's "one account per parallel worker": no two workers share an account's data (ADR 0015).
   account: [
     async ({ inbox }, use, workerInfo) => {
-      // Starts without cookies, so the login begins logged out (as in the docs' pattern).
       const context = await request.newContext({ storageState: undefined });
       const accounts = new Accounts(context, inbox);
       const credentials = await accounts.createConfirmed();
@@ -56,7 +50,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },
-  // One per worker, with its own request context: the account setup (worker) and the tests share it.
+  // Worker-scoped, so the account setup and the tests share one.
   inbox: [
     async ({}, use) => {
       const context = await request.newContext({ storageState: undefined });

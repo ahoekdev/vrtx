@@ -6,7 +6,7 @@ import { sessionCookie } from "./session-cookie";
 // out, so an API outage or a slow API never breaks a page.
 export async function isLoggedIn(): Promise<boolean> {
   const cookieStore = await cookies();
-  // No session cookie can't be a session: skip the API, so visitors never wait on it.
+  // No cookie, no session: skip the API so visitors never wait on it.
   if (!cookieStore.has(sessionCookie)) {
     return false;
   }

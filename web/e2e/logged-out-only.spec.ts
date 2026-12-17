@@ -1,8 +1,7 @@
 import { sessionCookie } from "@/lib/api/session-cookie";
 import { expect, test } from "./fixtures";
 
-// Logged in as the worker's account (the default). The redirect arrives inside the streamed page (ADR 0020), so the
-// URL changes after the response.
+// Logged in by default. The redirect comes inside the streamed page, after the response (ADR 0020).
 test("a logged-in user opening /login lands on the homepage", async ({
   page,
 }) => {

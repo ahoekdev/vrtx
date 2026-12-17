@@ -16,15 +16,14 @@ export interface Credentials {
   password: string;
 }
 
-// Accounts straight through the API, with the generated URL builders: setup only prepares state, and the signup and
-// login specs test the forms and the web's /api rewrite (ADR 0015).
+// Through the API, not the forms: only the signup and login specs test those (ADR 0015).
 export class Accounts {
   constructor(
     private readonly request: APIRequestContext,
     private readonly inbox: Inbox,
   ) {}
 
-  // A fresh address each time, so tests never collide and the database needs no reset.
+  // Unique, so tests never collide and the database needs no reset.
   static newCredentials(): Credentials {
     return {
       email: `e2e-${randomUUID()}@example.com`,
@@ -32,7 +31,6 @@ export class Accounts {
     };
   }
 
-  // Registers a fresh account and confirms it with the link from its mail.
   async createConfirmed(): Promise<Credentials> {
     const credentials = Accounts.newCredentials();
     const register = await this.request.post(getPostAuthRegisterUrl(), {
@@ -53,7 +51,7 @@ export class Accounts {
     return credentials;
   }
 
-  // Logs in; the session cookie lands in this request context's storage state.
+  // The session cookie lands in this request context.
   async logIn(credentials: Credentials) {
     const login = await this.request.post(
       getPostAuthLoginUrl({ useCookies: true }),

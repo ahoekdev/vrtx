@@ -28,7 +28,7 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
     },
   },
-  // Playwright fixtures hand over their value with a function named `use`, which is not React's hook (ADR 0015).
+  // Playwright fixtures' `use` is not React's hook.
   {
     files: ["e2e/**"],
     rules: { "react-hooks/rules-of-hooks": "off" },

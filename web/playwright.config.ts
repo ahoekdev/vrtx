@@ -5,8 +5,7 @@ import { defineConfig } from "@playwright/test";
 const API_URL = "http://localhost:5081";
 const WEB_URL = "http://localhost:3001";
 
-// The generated URL builders (Orval, ADR 0007) put API_URL in front of their paths when they run in Node: fixtures
-// use them to prepare a test through this API directly, before its browser part begins (ADR 0015).
+// The Orval URL builders prefix API_URL in Node, so fixtures prepare tests through the API (ADR 0007, ADR 0015).
 process.env.API_URL = API_URL;
 
 export default defineConfig({

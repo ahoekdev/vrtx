@@ -6,11 +6,9 @@ interface LoggedOutOnlyProps {
   children: React.ReactNode;
 }
 
-// Pages for visitors only (login, signup): a logged-in user goes to the homepage.
 export default function LoggedOutOnly({ children }: LoggedOutOnlyProps) {
   return (
-    // Reading the cookie is dynamic, so it needs Suspense (ADR 0010). No fallback: a logged-in user would see the page
-    // flash before the redirect.
+    // Cookies make it dynamic, so it needs Suspense (ADR 0010); no fallback, or the form flashes before the redirect.
     <Suspense fallback={null}>
       <RedirectIfLoggedIn>{children}</RedirectIfLoggedIn>
     </Suspense>
