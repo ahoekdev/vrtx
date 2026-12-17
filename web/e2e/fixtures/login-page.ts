@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import type { Credentials } from "./accounts";
+import type { RegisterRequest } from "@/lib/api/__generated__/api.schemas";
 
 export class LoginPage {
   readonly heading: Locator;
@@ -18,7 +18,7 @@ export class LoginPage {
     await this.page.goto("/login");
   }
 
-  async logIn({ email, password }: Credentials) {
+  async logIn({ email, password }: RegisterRequest) {
     await this.email.fill(email);
     await this.password.fill(password);
     await this.submit.click();

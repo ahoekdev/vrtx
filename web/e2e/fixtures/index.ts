@@ -1,20 +1,21 @@
 import path from "node:path";
 import { request, test as base } from "@playwright/test";
-import { Accounts, type Credentials } from "./accounts";
+import type { RegisterRequest } from "@/lib/api/__generated__/api.schemas";
+import { Accounts } from "./accounts";
 import { Inbox } from "./inbox";
 import { LoginPage } from "./login-page";
 import { SignupPage } from "./signup-page";
 
 export { expect } from "@playwright/test";
 
-interface Account extends Credentials {
+interface Account extends RegisterRequest {
   storageStatePath: string;
 }
 
 interface TestFixtures {
   signupPage: SignupPage;
   loginPage: LoginPage;
-  newCredentials: Credentials;
+  newCredentials: RegisterRequest;
 }
 
 interface WorkerFixtures {
