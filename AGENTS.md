@@ -6,7 +6,7 @@ Lodge-listing app: an ASP.NET Core API (`api/`) on Postgres, deployed to Railway
 Run from the repo root; `just` lists every recipe.
 - First time: `just setup`
 - Local services (Postgres, Mailpit): `just services`; stop with `just services-down`. Mail the API sends lands in Mailpit at http://localhost:8025 (ADR 0012)
-- Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer)
+- Test: `just api-test` (needs Docker: tests start a `postgres:18` Testcontainer); `just web-test` for the web unit tests (Vitest, `*.test.ts` next to the code, ADR 0018)
 - End-to-end: `just e2e` (needs Docker; starts Postgres and Mailpit, then its own API on :5081 and production web build on :3001 against the `vrtx_e2e` database; `just e2e --ui` to iterate). Tests live in `web/e2e/` (ADR 0015)
 - Run: `just api`, then `curl localhost:5080/health`; `just web` for the frontend on :3000
 - Lint web: `just web-lint`; CSS: `just web-stylelint`; type-check: `just web-typecheck`; format: `just web-format`. A pre-commit hook formats and lints staged web files (ESLint, stylelint) and formats staged C# files (Lefthook, installed by `npm install` at the root); CI runs `just web-stylelint`, `just web-format-check` and `just api-format-check` (ADR 0011)

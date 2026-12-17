@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Vrtx.Api;
 using Vrtx.Api.Auth;
@@ -15,6 +16,12 @@ builder.Services.AddAuth();
 if (!generatingOpenApi)
 {
     builder.AddEmail();
+}
+// Keys sign cookies and confirmation links; the container's filesystem loses them on every deploy (ADR 0019).
+// Skipped while generating the spec: there is no database to read them from.
+if (!generatingOpenApi)
+{
+    builder.Services.AddDataProtection().PersistKeysToDbContext<AppDb>();
 }
 
 var app = builder.Build();

@@ -8,7 +8,8 @@ public static class AuthEndpoints
     // Identity's endpoints (register, login, confirmEmail, ...) under /auth (ADR 0013).
     public static IEndpointRouteBuilder MapAuth(this IEndpointRouteBuilder app)
     {
-        app.MapGroup("/auth").WithTags("Auth").MapIdentityApi<IdentityUser<Guid>>()
+        var auth = app.MapGroup("/auth").WithTags("Auth");
+        auth.MapIdentityApi<IdentityUser<Guid>>()
             .Add(endpoint =>
             {
                 if (endpoint is RouteEndpointBuilder { RoutePattern.RawText: "/auth/register" })
@@ -16,6 +17,12 @@ public static class AuthEndpoints
                     endpoint.FilterFactories.Add((_, next) => async context => KeyErrorsByField(await next(context)));
                 }
             });
+        // Identity's endpoints have no logout (ADR 0020). Ending no session is fine too, so it needs no authorization.
+        auth.MapPost("/logout", async (SignInManager<IdentityUser<Guid>> signIn) =>
+        {
+            await signIn.SignOutAsync();
+            return TypedResults.NoContent();
+        });
         return app;
     }
 
