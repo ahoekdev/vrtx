@@ -32,3 +32,12 @@ jobs:
       - run: just web-format-check
       # Needs Docker, which ubuntu-latest has, for the Postgres Testcontainer.
       - run: just api-test
+      # End-to-end tests against the real stack (ADR 0015).
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: just e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report/

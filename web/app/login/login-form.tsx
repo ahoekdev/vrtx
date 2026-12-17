@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+
 import { usePostAuthLogin } from "@/lib/api/__generated__/auth/auth";
 import { PostAuthLoginBody } from "@/lib/api/__generated__/auth/auth.zod";
 import { useAppForm } from "@/lib/form/form";
@@ -34,7 +35,7 @@ export default function LoginForm() {
     canSubmitWhenInvalid: true,
     onSubmit: async ({ value, formApi }) => {
       try {
-        // The cookie comes back through the /api rewrite, so it belongs to this site (ADR 0016).
+        // The cookie comes back through the /api rewrite, so it belongs to this site (ADR 0020).
         await postAuthLogin.mutateAsync({
           data: value,
           params: { useCookies: true },

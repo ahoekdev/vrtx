@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+
 import { isLoggedIn } from "@/lib/api/auth";
+
 import LogoutButton from "./logout-button";
 import NavLink from "./nav-link";
 import styles from "./site-nav.module.css";
@@ -17,7 +19,9 @@ export default function SiteNav() {
 }
 
 async function AccountLinks() {
-  if (await isLoggedIn()) return <LogoutButton />;
+  if (await isLoggedIn()) {
+    return <LogoutButton />;
+  }
   return (
     <>
       <NavLink href="/login">Log in</NavLink>

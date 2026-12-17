@@ -1,5 +1,6 @@
-import { Suspense } from "react";
 import Link from "next/link";
+import { Suspense } from "react";
+
 import { getMapIdentityApiAuthConfirmEmailUrl } from "@/lib/api/__generated__/auth/auth";
 
 export default function ConfirmPage({ searchParams }: PageProps<"/confirm">) {

@@ -113,7 +113,7 @@ namespace Vrtx.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id")
-                        .HasDefaultValueSql("uuidv7()");
+                        .HasDefaultValueSql("uuidv4()");
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer")

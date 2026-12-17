@@ -20,8 +20,13 @@ public static class AuthServices
                 o.SignIn.RequireConfirmedEmail = true;
             })
             .AddEntityFrameworkStores<AppDb>();
-        // Railway's private network reaches the API over plain HTTP, so the default (SameAsRequest) would drop Secure (ADR 0016).
-        services.ConfigureApplicationCookie(o => o.Cookie.SecurePolicy = CookieSecurePolicy.Always);
+        services.ConfigureApplicationCookie(o =>
+        {
+            // Identity's default, pinned because the web reads it (web/lib/api/session-cookie.ts, ADR 0020).
+            o.Cookie.Name = ".AspNetCore.Identity.Application";
+            // Railway's private network reaches the API over plain HTTP, so the default (SameAsRequest) would drop Secure (ADR 0020).
+            o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        });
         services.ConfigureAll<OpenApiOptions>(o => o.AddSchemaTransformer<RegisterRequestSchemaTransformer>());
         return services;
     }
