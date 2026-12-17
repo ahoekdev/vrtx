@@ -40,7 +40,10 @@ export class Accounts {
       data: credentials satisfies RegisterRequest,
     });
     expect(register.ok()).toBe(true);
-    const params = await this.mailpit.linkParams(credentials.email);
+    const params = await this.mailpit.linkParams(
+      credentials.email,
+      "Confirm your email address",
+    );
     const userId = params.get("userId");
     const code = params.get("code");
     expect(userId && code, "userId and code in the confirm link").toBeTruthy();
