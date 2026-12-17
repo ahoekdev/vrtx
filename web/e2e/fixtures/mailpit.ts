@@ -15,11 +15,11 @@ export class Mailpit {
     return (await message.json()).HTML;
   }
 
-  // The link in the mail sent to `email`.
-  async link(email: string): Promise<URL> {
+  // The query parameters of the link in the mail sent to `email`: what the API needs from it.
+  async linkParams(email: string): Promise<URLSearchParams> {
     const href = /href="([^"]+)"/.exec(await this.html(email))?.[1];
     expect(href, `a link in the mail to ${email}`).toBeDefined();
-    return new URL(href!.replaceAll("&amp;", "&"));
+    return new URL(href!.replaceAll("&amp;", "&")).searchParams;
   }
 
   private async messageId(email: string): Promise<string> {

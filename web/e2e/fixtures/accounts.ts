@@ -30,10 +30,9 @@ export class Accounts {
       data: credentials,
     });
     expect(register.ok()).toBe(true);
-    const link = await this.mailpit.link(credentials.email);
-    const confirm = await this.request.get(
-      `/api/auth/confirmEmail${link.search}`,
-    );
+    const confirm = await this.request.get("/api/auth/confirmEmail", {
+      params: await this.mailpit.linkParams(credentials.email),
+    });
     expect(confirm.ok()).toBe(true);
     return credentials;
   }
