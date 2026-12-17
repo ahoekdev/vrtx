@@ -1,3 +1,4 @@
+import type { LoginRequest } from "@/lib/api/__generated__/api.schemas";
 import {
   getMapIdentityApiAuthConfirmEmailUrl,
   getPostAuthLoginUrl,
@@ -51,7 +52,7 @@ export class Accounts {
 
     const login = await this.request.post(
       getPostAuthLoginUrl({ useCookies: true }),
-      { data: credentials },
+      { data: credentials satisfies LoginRequest },
     );
 
     expect(login.ok()).toBe(true);
