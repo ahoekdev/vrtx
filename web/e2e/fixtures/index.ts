@@ -25,10 +25,7 @@ interface WorkerFixtures {
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
   // Logged in by default; a logged-out spec uses test.use({ storageState: { cookies: [], origins: [] } }).
-  storageState: async ({ account }, use) => {
-    await use(account.storageStatePath);
-  },
-  // Playwright's "one account per parallel worker": no two workers share an account's data (ADR 0015).
+  storageState: async ({ account }, use) => await use(account.storageStatePath),
   account: [
     async ({ inbox }, use, workerInfo) => {
       const context = await request.newContext({ storageState: undefined });
@@ -44,13 +41,6 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
     { scope: "worker" },
   ],
-  signupPage: async ({ page }, use) => {
-    await use(new SignupPage(page));
-  },
-  loginPage: async ({ page }, use) => {
-    await use(new LoginPage(page));
-  },
-  // Worker-scoped, so the account setup and the tests share one.
   inbox: [
     async ({}, use) => {
       const context = await request.newContext({ storageState: undefined });
@@ -59,7 +49,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
     { scope: "worker" },
   ],
-  newCredentials: async ({}, use) => {
-    await use(Accounts.newCredentials());
-  },
+  newCredentials: async ({}, use) => await use(Accounts.newCredentials()),
+  signupPage: async ({ page }, use) => await use(new SignupPage(page)),
+  loginPage: async ({ page }, use) => await use(new LoginPage(page)),
 });

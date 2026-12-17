@@ -18,7 +18,9 @@ export class Inbox {
       .querySelectorAll("a")
       .find((link) => link.text.trim() === linkText)
       ?.getAttribute("href");
+
     expect(href, `a link "${linkText}" in the mail to ${email}`).toBeDefined();
+
     return new URL(href!).searchParams;
   }
 
@@ -26,21 +28,30 @@ export class Inbox {
     const message = await this.request.get(
       `${Inbox.apiUrl}/message/${await this.messageId(email)}`,
     );
+
     return (await message.json()).HTML;
   }
 
   private async messageId(email: string): Promise<string> {
     // The mail is sent while the request runs, but Mailpit may index it a moment later.
     let id = "";
+
     await expect
       .poll(async () => {
         const search = await this.request.get(`${Inbox.apiUrl}/search`, {
           params: { query: `to:"${email}"` },
         });
-        id = (await search.json()).messages[0]?.ID ?? "";
+
+        const {
+          messages: [firstMessage],
+        } = await search.json();
+
+        id = firstMessage?.ID ?? "";
+
         return id;
       })
       .not.toBe("");
+
     return id;
   }
 }
