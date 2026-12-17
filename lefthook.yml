@@ -17,7 +17,7 @@ pre-commit:
     - name: web-css
       root: "web/"
       glob: "*.css"
-      run: npx prettier --write {staged_files} && npx stylelint --max-warnings 0 {staged_files}
+      run: npx prettier --write {staged_files} && npx stylelint --fix --max-warnings 0 {staged_files}
       stage_fixed: true
     - name: api
       root: "api/"
