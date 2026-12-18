@@ -1,0 +1,65 @@
+import { randomUUID } from "node:crypto";
+
+import { expect, type APIRequestContext } from "@playwright/test";
+
+import type { LoginRequest } from "@/lib/api/__generated__/api.schemas";
+import {
+  getMapIdentityApiAuthConfirmEmailUrl,
+  getPostAuthLoginUrl,
+  getPostAuthRegisterUrl,
+} from "@/lib/api/__generated__/auth/auth";
+
+import type { Inbox } from "./inbox";
+
+// Through the API, not the forms: only the signup and login specs test those (ADR 0015).
+export class Accounts {
+  constructor(
+    private readonly request: APIRequestContext,
+    private readonly inbox: Inbox,
+  ) {}
+
+  // Unique, so tests never collide and the database needs no reset.
+  static newCredentials() {
+    return {
+      email: `e2e-${randomUUID()}@example.com`,
+      password: "correct horse battery staple",
+    };
+  }
+
+  // Registers, confirms and logs in a new user; the session cookie lands in this request context.
+  async logInAsNewUser() {
+    const credentials = Accounts.newCredentials();
+
+    const register = await this.request.post(getPostAuthRegisterUrl(), {
+      data: credentials,
+    });
+
+    expect(register.ok()).toBe(true);
+
+    const params = await this.inbox.linkParams(
+      credentials.email,
+      "Confirm your email address",
+    );
+
+    const userId = params.get("userId");
+    const code = params.get("code");
+
+    expect(userId).toBeTruthy();
+    expect(code).toBeTruthy();
+
+    const confirm = await this.request.get(
+      getMapIdentityApiAuthConfirmEmailUrl({ userId: userId!, code: code! }),
+    );
+
+    expect(confirm.ok()).toBe(true);
+
+    const login = await this.request.post(
+      getPostAuthLoginUrl({ useCookies: true }),
+      { data: credentials satisfies LoginRequest },
+    );
+
+    expect(login.ok()).toBe(true);
+
+    return credentials;
+  }
+}

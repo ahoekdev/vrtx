@@ -1,4 +1,5 @@
 import { createFormHook, createFormHookContexts } from "@tanstack/react-form";
+
 import FormError from "@/components/form/form-error";
 import SubmitButton from "@/components/form/submit-button";
 import TextField from "@/components/form/text-field";
@@ -28,7 +29,9 @@ export function useFieldErrors() {
       .join(" "),
     // Leaving a field without typing doesn't count as its first blur.
     onBlur: () => {
-      if (field.state.meta.isDirty) field.handleBlur();
+      if (field.state.meta.isDirty) {
+        field.handleBlur();
+      }
     },
   };
 }

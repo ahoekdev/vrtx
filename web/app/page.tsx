@@ -1,8 +1,10 @@
-import { Suspense } from "react";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import { getQueryClient } from "@/lib/api/get-query-client";
+import { Suspense } from "react";
+
 import { getGetLodgesInfiniteQueryOptions } from "@/lib/api/__generated__/lodges/lodges";
+import { getQueryClient } from "@/lib/api/get-query-client";
 import { lodgesPaging } from "@/lib/api/lodges";
+
 import LodgeList from "./lodge-list";
 
 export default function Home() {
