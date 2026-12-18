@@ -21,5 +21,5 @@ Alternatives:
 
 ## Consequences
 - Every page view with the session cookie makes one extra call to the API, and the header is rendered dynamically.
-- The cookie is signed with the Data Protection keys in Postgres (ADR 19); until #73 encrypts them, anyone who can read the database can forge one.
+- The cookie is signed with the Data Protection keys in Postgres (ADR 19), encrypted with a certificate (ADR 23), so the database alone is not enough to forge one.
 - A mobile app would use bearer tokens from the same endpoint.

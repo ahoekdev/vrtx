@@ -195,7 +195,9 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public void ProductionWithoutResendKey_StopsStartup()
     {
-        var app = factory.WithWebHostBuilder(b => b.UseEnvironment("Production"));
+        var app = factory.WithWebHostBuilder(b => b
+            .UseEnvironment("Production")
+            .UseSetting("DataProtection:Certificate", DataProtectionTests.CertificatePem(DateTimeOffset.UtcNow.AddYears(10))));
 
         var error = Assert.Throws<OptionsValidationException>(() => app.Services);
         Assert.Contains("Resend:ApiKey is required.", error.Message);

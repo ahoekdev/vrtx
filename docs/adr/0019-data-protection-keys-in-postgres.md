@@ -1,7 +1,7 @@
 # 19. Data Protection keys in Postgres
 
 ## Status
-Accepted
+Accepted. Its "Unencrypted for now" point is superseded by ADR 23, which encrypts the keys.
 
 ## Context
 ASP.NET Data Protection keys sign Identity's email confirmation links and, once people log in (#75), their login cookies. By default the API keeps the keys in its container's filesystem. Every Railway deploy starts a fresh container, so every deploy voids the confirmation links in flight and would log everyone out.
@@ -13,5 +13,5 @@ ASP.NET Data Protection keys sign Identity's email confirmation links and, once 
 
 ## Consequences
 - Confirmation links and sessions survive deploys and restarts.
-- Database backups and dumps hold the keys, so treat them as secrets until #73.
+- Database backups and dumps hold the keys, so treat them as secrets until #73 (ADR 23).
 - Data Protection reads the key ring from Postgres at startup and refreshes it periodically; one small table.

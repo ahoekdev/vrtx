@@ -78,6 +78,10 @@ web-generate:
 web-typecheck:
     npm run typecheck
 
+# Print a new certificate for encrypting the Data Protection keys: paste it into Railway's DataProtection__Certificate on api (ADR 0023)
+dp-cert:
+    @openssl req -x509 -newkey rsa:3072 -sha256 -days 3650 -noenc -subj "/CN=vrtx data protection" -keyout - -out - 2>/dev/null
+
 # Install web and API dependencies; creates web/.env.local if it is missing
 setup:
     npm ci
